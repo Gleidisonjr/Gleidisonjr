@@ -6,7 +6,7 @@ import{podioDe}from'./dados.js';
 import{carrega3,palco,limpo}from'./tres.js';
 import{cenaPodio}from'./podio3d.js';
 import{NOMES}from'./kit.js';
-import{KIT,kitImg,kitCanvas}from'./garagem2d.js';
+import{KIT,kitDe,kitImg,kitCanvas}from'./garagem2d.js';
 import{depoisDoPodio}from'./elo.js';
 
 // ambiente do pódio: duas versões para o dono escolher (provisório; depois da escolha fica uma só)
@@ -26,8 +26,8 @@ function roteiro(D){const B=[{t:'abre',dur:3}],n=D.resto.length,cada=n?Math.min(
 
 // ───── pódio 2D (sem WebGL): mesmos degraus, o piloto com o kit do elo de cada um, mesma ordem de revelação
 // recorta só o piloto da imagem do kit (ele fica à esquerda do kart)
-const[RX0,RY0,RX1,RY1]=KIT.pil,recorte=`aspect-ratio:${((RX1-RX0)*KIT.px[0]/((RY1-RY0)*KIT.px[1])).toFixed(4)};--iw:${(100/(RX1-RX0)).toFixed(2)}%;--ix:${(-RX0/(RX1-RX0)*100).toFixed(2)}%;--iy:${(-RY0/(RY1-RY0)*100).toFixed(2)}%`;
-const piloto2=(l,k)=>l?`<div class="ce-2pl" style="${cr(l)}"><span class="ce-2ki" style="${recorte}">${kitImg(l.elo)}</span></div>`:'';
+const recorte=K=>{const[RX0,RY0,RX1,RY1]=K.pil;return`aspect-ratio:${((RX1-RX0)*K.px[0]/((RY1-RY0)*K.px[1])).toFixed(4)};--iw:${(100/(RX1-RX0)).toFixed(2)}%;--ix:${(-RX0/(RX1-RX0)*100).toFixed(2)}%;--iy:${(-RY0/(RY1-RY0)*100).toFixed(2)}%`};
+const piloto2=(l,k)=>l?`<div class="ce-2pl" style="${cr(l)}"><span class="ce-2ki" style="${recorte(kitDe(l.nome))}">${kitImg(l.elo,'','',l.nome)}</span></div>`:'';
 const palco2=D=>`<div class="ce-2d" aria-hidden="true"><div class="ce-2c"><div class="ce-2n"><i></i><i></i><i></i><i></i></div>
   <div class="ce-2p"><b class="T">Pódio</b><span class="T">${e(D.titulo)}</span><small>${e(D.dataTxt)}</small></div><i class="ce-2f a"></i><i class="ce-2f b"></i>
   <div class="ce-2g">${[1,0,2].map(k=>`<div class="ce-2k k${k}">${piloto2(D.top[k],k)}<div class="ce-2b"><b class="T">${k+1}</b></div></div>`).join('')}</div>
@@ -119,7 +119,7 @@ async function foto(st){const D=st.D,W=1080,H=1350,c=document.createElement('can
     const by=950,bs=[[1,150,300,230],[0,400,300,310],[2,650,300,170]];
     for(const[k,bx,bw,bh]of bs){g=x.createLinearGradient(0,by-bh,0,by);g.addColorStop(0,'#2a2c31');g.addColorStop(1,'#0b0c0e');x.fillStyle=g;x.fillRect(bx,by-bh,bw-8,bh);pol('#ffd500',[bx+bw*.62,by-bh],[bx+bw-8,by-bh],[bx+bw-8,by],[bx+bw*.62-bh*.2126,by]);x.fillStyle='#ffd500';x.fillRect(bx,by-bh,bw-8,10);
       t(String(k+1),bx+bw*.3,by-bh*.5+bh*.3,I(Math.min(bh*.95,230)),'#fff','center');const l=D.top[k];if(!l)continue;
-      const h=await kitCanvas(l.elo);if(h){const sx=RX0*h.width,sy=RY0*h.height,sw=(RX1-RX0)*h.width,sh=(RY1-RY0)*h.height,hh=390,w=hh*sw/sh;x.drawImage(h,sx,sy,sw,sh,bx+(bw-8-w)/2,by-bh-hh+6,w,hh)}}}
+      const h=await kitCanvas(l.elo,l.nome);if(h){const[RX0,RY0,RX1,RY1]=(h.quadro||KIT).pil,sx=RX0*h.width,sy=RY0*h.height,sw=(RX1-RX0)*h.width,sh=(RY1-RY0)*h.height,hh=390,w=hh*sw/sh;x.drawImage(h,sx,sy,sw,sh,bx+(bw-8-w)/2,by-bh-hh+6,w,hh)}}}
   // título em cima, nomes embaixo
   const g1=x.createLinearGradient(0,0,0,350);g1.addColorStop(0,'#000');g1.addColorStop(.68,'rgba(0,0,0,.95)');g1.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g1;x.fillRect(0,0,W,350);
   const g2=x.createLinearGradient(0,880,0,H);g2.addColorStop(0,'rgba(0,0,0,0)');g2.addColorStop(.25,'rgba(0,0,0,.86)');g2.addColorStop(1,'#000');x.fillStyle=g2;x.fillRect(0,880,W,H-880);

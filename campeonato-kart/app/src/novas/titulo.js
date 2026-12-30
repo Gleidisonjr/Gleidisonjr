@@ -18,7 +18,7 @@ const faixa=(q,cap)=>{const f=frase(q),g=f.ok?tam(f.h,cap?17:13.5,cap?74:90):nul
 
 // ───── a conta de hoje
 function estado(){const D=S.D,T='Simulador de título';
-  if(!valeTitulo())return tela(T,cedo('O teste não valeu título','As duas baterias de setembro de 2026 foram só para esquentar os motores. A conta do título começa com a temporada.'),{fundo:'am'});
+  if(!valeTitulo())return tela(T,cedo('A pré-temporada não vale título','A conta do título começa com a primeira corrida de 2027.'),{fundo:'am'});
   if(!D.R.length)return tela(T,cedo('Ainda é cedo','Ninguém largou. Depois da primeira bateria, aqui aparece quem pode ser campeão e o que cada um precisa fazer.'),{fundo:'am'});
   const q=quadro(),F=faltas(),viv=q.linhas.filter(l=>l.vivo),mx=Math.max(1,...q.linhas.map(l=>l.max)),fora=q.linhas.filter(l=>!l.vivo),lid=[...q.linhas].sort((a,b)=>b.min-a.min)[0],fim=!F.length;
   const linha=(l,i)=>`<button class="${l.vivo||fim?'':'nv-fo'}${l.nome===S.eu?' nv-eu':''}" data-ir="piloto:${e(l.nome)}" style="--a:${l.pontos/mx*100}%;--b:${l.max/mx*100}%;--i:${i}" aria-label="${e(l.nome)}: ${l.pontos} pontos hoje, pode chegar a ${l.max}${l.vivo?'':', fora da briga'}"><span class="nv-nm"><b${curto(l.nome).length>9?' class="nv-lg"':''}>${e(curto(l.nome))}</b><i class="n">${l.pontos}</i></span><span class="nv-tr cresce"><u></u><i></i></span><b class="n nv-mx">${l.vivo||fim?l.max:'fora'}</b></button>`;

@@ -35,7 +35,7 @@ export function garagemDe(nome){if(!nome||!S.D)return null;const p=S.D.P?S.D.P[n
     const el=p.elo!=null&&p.runs&&p.runs.length?S.K.elo(p.elo):null,ca=S.K.car(p.xp||0),us={};(p.runs||[]).forEach(u=>{if(u.x&&u.x.n)us[u.x.n]=(us[u.x.n]||0)+1});const k=Object.keys(us).sort((a,b)=>us[b]-us[a])[0];
     g={nome,cor:cor(nome),elo:el?{i:el.i,nome:el.name}:null,carreira:{i:ca.i,nome:ca.name},kartMaisUsado:k?{kart:k,modelo:'',vezes:us[k]}:null,melhorVolta:p.best||null,baterias:(p.runs||[]).length,exemplo:!!S.ex}}
   const c=Array.isArray(g.cor)&&HEX.test(g.cor[0]||'')&&HEX.test(g.cor[1]||'')?g.cor:cor(nome),ei=g.elo?int(g.elo.i,0,9):null,ci=g.carreira?int(g.carreira.i,0,7):null,bat=int(g.baterias,0,9999)||0,k=g.kartMaisUsado;
-  return{nome:String(g.nome||nome),cor:[c[0],c[1]],elo:bat?ei:null,eloNome:bat&&ei!=null?ELOS[ei]:'',carreira:ci,carreiraNome:g.carreira&&g.carreira.nome?String(g.carreira.nome):'',
+  return{nome:String(g.nome||nome),cor:[c[0],c[1]],elo:ei,eloNome:ei!=null?ELOS[ei]:'',carreira:ci,carreiraNome:g.carreira&&g.carreira.nome?String(g.carreira.nome):'',
     kart:k&&k.kart!=null&&String(k.kart)!==''?{kart:String(k.kart),modelo:String(k.modelo||''),vezes:int(k.vezes,1,9999)||1}:null,melhorVolta:Number.isFinite(g.melhorVolta)&&g.melhorVolta>0?g.melhorVolta:null,baterias:bat,exemplo:g.exemplo!=null?!!g.exemplo:!!S.ex}}
 
 // ───── mudanças de elo, da mais nova para a mais antiga. Chave de visto: 'elo:'+id.

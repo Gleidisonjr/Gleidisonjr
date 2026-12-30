@@ -5,7 +5,7 @@ import{anuncios,porPeso,premios}from'./fonte.js';
 import{placa,chip,tinta}from'./patros.js';
 
 // onde o nome aparece, para o organizador saber o que está vendendo
-const ONDE={volta:'No resultado da bateria e no telão da pista 3D',eleito:'Na votação e no resultado da bateria',vitoria:'No pódio da bateria'};
+const ONDE={volta:'No resultado da bateria e no telão da pista 3D',eleito:'No resultado da bateria',vitoria:'No pódio da bateria'};
 const linha=p=>`<button class="toc${p.patro?' nv-com':''}" data-ir="premiosel:${e(p.id)}" aria-label="${e(p.nome)}: ${p.patro?'patrocinado por '+e(p.patro.texto):'sem patrocinador'}. Trocar"><span class="nv-pq"><span class="s">${p.exemplo?'Patrocinador de exemplo':p.patro?'Com patrocinador':'Sem patrocinador'}</span><b class="T">${e(p.titulo||p.nome)}</b></span>${ic('vai')}${p.patro?placa(p.patro,'faixa','',false):'<i class="nv-livre2">escolher patrocinador</i>'}</button>`;
 function monta(){const T='Prêmios',so=`<div class="nv-cedo"><h1 class="T">Só para quem organiza</h1><p>Quem organiza escolhe qual patrocinador dá nome a cada prêmio.</p><button class="bt" data-ir="patros">${ic('megafone')}Ver os patrocinadores</button><div class="carro kart" data-vi><img src="car/0.webp" alt=""></div></div>`;
   if(!S.org)return tela(T,so,{fundo:'am'});

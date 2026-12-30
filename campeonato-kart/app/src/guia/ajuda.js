@@ -53,7 +53,7 @@ function indice(){const M=mapa(),us=new Set(['inicio',...Object.keys(TELAS).filt
 registra({rota:'ajuda',titulo:'Ajuda',tipo:'tela',entrada:{area:'clube',curto:'Ajuda',icone:'interroga',ordem:95,sub:'O que é cada tela e cada botão'},fotos:['ajuda','org:ajuda','ajudade:ranking','ajudade:idx:garagem','conceito:elo','conceito:pontos','org:conceito:lancar','org:ajudade:lancar'],
   monta(){const C=Object.keys(CONCEITOS).filter(k=>!CONCEITOS[k].org||org());
   return tela('Ajuda',`<div class="tit am"><h1 class="T">Ajuda</h1><p class="s">O que é cada tela e para que serve cada botão.</p>
-  <label class="gu-b">${ic('busca')}<input type="search" value="${e(q)}" placeholder="Buscar: kit, descarte, votar" aria-label="Buscar na ajuda" autocomplete="off" autocapitalize="off" enterkeyhint="search"></label></div>
+  <label class="gu-b">${ic('busca')}<input type="search" value="${e(q)}" placeholder="Buscar: kit, descarte, elo" aria-label="Buscar na ajuda" autocomplete="off" autocapitalize="off" enterkeyhint="search"></label></div>
   <div class="gu-top"><button class="bt" data-a="gu-tour">${ic('gira')}Rever o tour</button>${org()?`<button class="bt a" data-ir="conceito:lancar">${ic('mais')}Como lançar uma corrida</button>`:''}</div>
   <section class="gu-g" data-c><h2 class="T">Como funciona</h2><div class="gu-cs">${C.map(k=>{const c=CONCEITOS[k];return`<button class="toc" data-ir="conceito:${k}" data-q="${e(semAc([c.t,c.l,c.k,...(c.h||[])].join(' ')))}">${ic(c.i)}<b class="T">${e(c.t)}</b><span>${e(c.l)}</span></button>`}).join('')}</div></section>
   ${indice().map(([t,L])=>`<section class="gu-g"><h2 class="T">${e(t)}</h2><div class="lst">${L.map(lTela).join('')}</div></section>`).join('')}

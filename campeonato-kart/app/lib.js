@@ -32,7 +32,8 @@ const CAR=[['Kart indoor',0,'#8a8f98'],['Kart júnior',300,'#4aa3df'],['Kart sê
 const car=xp=>{let i=7;while(i&&xp<CAR[i][1])i--;const n=CAR[i+1];return{i,name:CAR[i][0],cor:CAR[i][2],lo:CAR[i][1],hi:n?n[1]:null,next:n?n[0]:''}};
 const carpic=(i,mini)=>`<img class="${mini?'cmini':'cpic'}" src="img/${mini?'t':'c'}${i}.jpg" alt="${mini?'':CAR[i][0]}" width="${mini?400:1600}" height="${mini?120:720}"${mini?'':' loading="lazy"'}>`;
 // elo: vem da força, sobe e desce. A moldura vai em volta do piloto; o emblema aparece no perfil e na página de elos
-const ELO=[['Ferro',0,'o'],['Bronze',800,'o'],['Prata',875,'a'],['Ouro',950,'o'],['Platina',1020,'a'],['Esmeralda',1080,'a'],['Diamante',1140,'o'],['Mestre',1200,'o'],['Grão-Mestre',1250,'o'],['Desafiante',1300,'o']];
+// todo mundo começa em 1000, no Ferro, e ninguém cai abaixo disso (pedido do dono, 30/12/2026). A escada antiga, com início no Ouro, só vale nos testes antigos
+const FERRO=!(typeof window!=='undefined'&&window.KART_ELO_ANTIGO),ELO=FERRO?[['Ferro',1000,'o'],['Bronze',1020,'o'],['Prata',1045,'a'],['Ouro',1075,'o'],['Platina',1110,'a'],['Esmeralda',1150,'a'],['Diamante',1190,'o'],['Mestre',1230,'o'],['Grão-Mestre',1265,'o'],['Desafiante',1300,'o']]:[['Ferro',0,'o'],['Bronze',800,'o'],['Prata',875,'a'],['Ouro',950,'o'],['Platina',1020,'a'],['Esmeralda',1080,'a'],['Diamante',1140,'o'],['Mestre',1200,'o'],['Grão-Mestre',1250,'o'],['Desafiante',1300,'o']];
 const elo=f=>{const v=Math.round(f);let i=9;while(i&&v<ELO[i][1])i--;const n=ELO[i+1];return{i,v,name:ELO[i][0],lo:ELO[i][1],hi:n?n[1]:null,next:n?n[2]+' '+n[0]:''}};
 const emb=i=>`<img class="emb" src="img/h${i}.webp" alt="">`;
 const frame=(p,alt)=>{const e=elo(p.elo);return`<span class="av"><span class="in">${helm(p.name,64)}</span><img src="img/f${e.i}.webp" width="610" height="551" alt="${alt?'Elo '+e.name:''}"></span>`};
@@ -156,7 +157,7 @@ function build(races,who,pts,o={}){
   R.forEach(r=>{if(r.season!==sea){sea=r.season;cum={}}const{xs,cl,f,reg}=r,lead=cl[0],ld=Object.entries(cum).sort((a,b)=>b[1]-a[1])[0]?.[0],old=rec[r.track],n=xs.length;
     const e0={};xs.forEach(x=>{const p=P[x.who]??={name:x.who,runs:[],got:{},elo:1000,eh:{},cum:{}};e0[x.who]=p.elo});
     const rk=x=>x.pos??99;
-    xs.forEach(x=>{const p=P[x.who];if(n>1){let d=0;xs.forEach(y=>{if(y!==x)d+=(rk(x)<rk(y)?1:rk(x)>rk(y)?0:.5)-1/(1+10**((e0[y.who]-e0[x.who])/400))});p.elo+=60*d/(n-1)}p.eh[r.id]=p.elo});const f2nd=cl.filter(x=>x.best&&x!==f).sort((a,b)=>a.best-b.best)[0];
+    xs.forEach(x=>{const p=P[x.who];if(n>1){let d=0;xs.forEach(y=>{if(y!==x)d+=(rk(x)<rk(y)?1:rk(x)>rk(y)?0:.5)-1/(1+10**((e0[y.who]-e0[x.who])/400))});p.elo+=60*d/(n-1);if(FERRO&&p.elo<1000)p.elo=1000}p.eh[r.id]=p.elo});const f2nd=cl.filter(x=>x.best&&x!==f).sort((a,b)=>a.best-b.best)[0];
     xs.forEach(x=>{const p=P[x.who],h=p.runs,pr=h[h.length-1],g=(k,ok)=>{if(ok)(p.got[k]??=[]).push(r.id)},ix=cl.indexOf(x),nx=cl[ix+1],lastC=cl.length>3&&x===cl[cl.length-1],same=h.filter(u=>u.r.track===r.track&&u.x.best).map(u=>u.x.best);
       const streak=t=>{let c=t({x})?1:0;if(c)for(let k=h.length-1;k>=0&&t(h[k]);k--)c++;return c},W=x.pos===1,F=f===x,D=x.pos&&x.pos<4;
       g('vitoria',W);g('podio',D);g('volta',F);g('barba',W&&F);g('relogio',reg===x);const s3=streak(u=>u.x.pos&&u.x.pos<4);g('embalado',s3&&s3%3===0);

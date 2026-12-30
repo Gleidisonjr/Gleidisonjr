@@ -1,5 +1,6 @@
 // De onde vêm os números das telas do piloto: sempre do núcleo (window.NUCLEO). Função ausente ou com erro vira "não tem", nunca quebra a tela.
 import{S,cor,foto}from'../base.js';
+import{skinDe}from'./dono.js';
 const A=()=>S.N?.analises;
 const tenta=(f,alt)=>{try{const v=f();return v==null?alt:v}catch(er){console.error(er);return alt}};
 export const carta=n=>tenta(()=>A()?.carta?.(n,S.temp),null);
@@ -16,15 +17,15 @@ export const setOpcao=(k,v)=>{const f=UI().setOpcao;if(f)return void tenta(()=>f
 // ícone novo da casca, com reserva enquanto ele não existir
 export const icone=(n,alt)=>{const f=UI().temIc;return f&&tenta(()=>f(n),false)?n:alt};
 // temporada escrita para a carta e a carteirinha
-export const tempo=()=>S.temp==='teste'?'Teste de 2026':'Temporada '+(S.ex?'2027':String(S.temp||''));
+export const tempo=()=>S.temp==='teste'?'Pré-temporada 2026':'Temporada '+(S.ex?'2027':String(S.temp||''));
 export const eloDe=n=>{const p=S.D.P[n],el=S.K.elo(p?p.elo:1000);return{i:el.i,nome:el.name}};
 // tudo o que o desenho da carta precisa, a partir da carta do núcleo
 export const ESTILOS=[['tv','Transmissão'],['metal','Metal'],['cromo','Cromo']];
 export const estilo=()=>{const v=opcao('carta','tv');return ESTILOS.some(q=>q[0]===v)?v:'tv'};
 // `lista` = cartas() já ordenadas: a posição no álbum é a ordem da geral (o `pos` do núcleo é a do campeonato)
-export function modelo(c,lista=cartas()){const i=lista.findIndex(q=>q.nome===c.nome);return{nome:c.nome,geral:c.geral,notas:(c.notas||[]).slice(0,6),elo:eloDe(c.nome),temp:tempo(),pos:i<0?null:i+1,total:lista.length,n:c.n,amostra:c.amostra,ex:!!S.ex,cor:cor(c.nome),foto:foto(c.nome)}}
+export function modelo(c,lista=cartas()){const i=lista.findIndex(q=>q.nome===c.nome);return{nome:c.nome,geral:c.geral,notas:(c.notas||[]).slice(0,6),elo:eloDe(c.nome),temp:tempo(),pos:i<0?null:i+1,total:lista.length,n:c.n,amostra:c.amostra,ex:!!S.ex,cor:cor(c.nome),foto:foto(c.nome),dono:skinDe(c.nome)}}
 // muda quando qualquer coisa desenhada muda: vai no HTML para a casca saber que precisa remontar
-export const chave=m=>[m.nome,m.geral,m.notas.map(q=>q.v).join('.'),m.elo.i,m.temp,m.pos,m.total,m.cor.join(''),m.foto?m.foto.length+m.foto.slice(-12):'',m.ex?1:0].join('|');
+export const chave=m=>[m.nome,m.geral,m.notas.map(q=>q.v).join('.'),m.elo.i,m.temp,m.pos,m.total,m.cor.join(''),m.foto?m.foto.length+m.foto.slice(-12):'',m.ex?1:0,m.dono||''].join('|');
 
 // ───── cartas especiais (rodada 6): vitória, piloto do dia e recorde da pista. O núcleo entrega da mais nova para a mais antiga.
 import{corrida}from'../base.js';

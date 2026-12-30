@@ -129,7 +129,7 @@ export function apelido(D,K,nome,teste){const p=D.P[nome];if(!p)return null;cons
     ['pen','Barbeiro oficial',()=>so('pen',um)&&`${vz(eu.pen,'punição','punições')}. O grupo agradece o espetáculo.`],
     ['uma','Uma volta só',()=>so('gap',4000)&&`Na média, girou a ${K.f2(eu.gap/1000)} s da própria melhor volta.`],
     ['fast','Rei da volta voadora',()=>so('fast',2)&&`Fez a melhor volta em ${eu.fast} baterias. Ninguém fez mais.`],
-    ['rec','Dono do recorde',()=>eu.best!=null&&G.every(g=>g.best==null||eu.best<g.best)&&`Fez a volta mais rápida ${teste?'do teste':'do ano'}: ${tm(eu.best)}.`],
+    ['rec','Dono do recorde',()=>eu.best!=null&&G.every(g=>g.best==null||eu.best<g.best)&&`Fez a volta mais rápida ${teste?'da pré-temporada':'do ano'}: ${tm(eu.best)}.`],
     ['falta','Turista',()=>N>=4&&co('falta',3)&&(eu.pod/eu.n>=.5?['Turista de luxo',`Faltou a ${eu.falta} baterias e, quando veio, foi ao pódio em ${eu.pod} de ${eu.n}.`]:`Faltou a ${eu.falta} baterias. Quando vem, vem passear.`)],
     ['pod','Figurinha do pódio',()=>so('pod',2)&&`${eu.pod} pódios em ${vz(eu.n,'bateria','baterias')}. Já sabem onde ele fica na foto.`],
     ['gig','Caça-líder',()=>so('gig',2)&&`Chegou ${eu.gig} vezes na frente de quem liderava o campeonato.`],
@@ -139,7 +139,7 @@ export function apelido(D,K,nome,teste){const p=D.P[nome];if(!p)return null;cons
     ['meio','Senhor meiuca',()=>so('meio',3)&&`${eu.meio} chegadas no meio do pelotão. Nem lá, nem cá.`],
     ['pres','Cadeira cativa',()=>N>=4&&eu.falta===0&&`Correu todas as ${N} baterias. Presença de chamada.`]];
   for(const[id,t,f]of R){const r=f();if(r)return Array.isArray(r)?{id,titulo:r[0],texto:r[1]}:{id,titulo:t,texto:r}}
-  return{id:'pelotao',titulo:'Peça do pelotão',texto:`${vz(eu.n,'bateria','baterias')} ${teste?'no teste':'no ano'}, sempre na disputa.`}}
+  return{id:'pelotao',titulo:'Peça do pelotão',texto:`${vz(eu.n,'bateria','baterias')} ${teste?'na pré-temporada':'no ano'}, sempre na disputa.`}}
 
 // ───────────── VOTOS de exemplo (só para a temporada simulada, quando o núcleo não responde)
 export function votosExemplo(D,r,eu){const seed=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return()=>{h=Math.imul(h^h>>>15,2246822507)>>>0;h=Math.imul(h^h>>>13,3266489909)>>>0;return((h^=h>>>16)>>>0)/4294967296}},rnd=seed('v'+r.id);

@@ -12,5 +12,4 @@ import'./copas.js';
 import'./anunciante.js';
 import'./premios.js';
 import'./filme.js';
-import'./cartaz.js';
 import'./kit.js';

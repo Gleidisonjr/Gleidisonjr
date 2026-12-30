@@ -2,7 +2,8 @@
 // A tela (podio.js) dirige: vai('abre'|'lista'|'sobe'|'dest'|'fim', k). Aqui moram a câmera, a luz, o pulo dos pilotos e o confete.
 import{bonecos,fazPose,mistura}from'./boneco.js';
 import{telaTex,sua,lerp}from'./tres.js';
-import{folhas}from'./kit.js';
+import{folhas,linhaDe}from'./kit.js';
+import{skinDe}from'./dono.js';
 
 export const DEGRAU=[{x:0,h:.95},{x:-1.02,h:.66},{x:1.02,h:.46}]; // 1º no meio, 2º à esquerda de quem olha, 3º à direita
 const LB=.98,PB=.92,AM='#ffd500',FE='italic 900 ',FF='px "b-ec","Arial Narrow",sans-serif';
@@ -115,7 +116,7 @@ float on=step(aS.z,uK)*step(.03,c.y);vL=.55+.45*abs(cos(b));vC=aCor;gl_Position=
 
   // ───── estado
   const pil=[0,1,2].map(k=>({k,b:B.L[k],tem:!!(D.top&&D.top[k]),fase:'fora',tp:0,fi:k*2.1}));
-  pil.forEach(p=>{const d=D.top&&D.top[p.k];p.b.vis=false;if(d){F.pinta(p.k,d);B.pinta(p.b,d.elo)};const g=DEGRAU[p.k];p.b.x=g.x;p.b.y=g.h;p.b.z=.03;p.b.luz=0;for(let i=0;i<16;i++)p.b.q[i].copy(POSE.pe[i]);B.escreve(p.b)});
+  pil.forEach(p=>{const d0=D.top&&D.top[p.k],d=d0&&{...d0,dono:skinDe(d0.nome)};p.b.vis=false;if(d){F.pinta(p.k,d);B.pinta(p.b,linhaDe(d),p.k,d.dono)};const g=DEGRAU[p.k];p.b.x=g.x;p.b.y=g.h;p.b.z=.03;p.b.luz=0;for(let i=0;i<16;i++)p.b.q[i].copy(POSE.pe[i]);B.escreve(p.b)});
   let estado='abre',te=0,rel=0,kAt=0,fechou=false,painelL=1,painelA=1,conf=0,confA=0;const cam={alvo:[0,2.4,0],hw:1.8,hh:1,yaw:0,pit:.02,fov:38,oy:0},camDe={...cam,alvo:[...cam.alvo]},camPara={...cam,alvo:[...cam.alvo]};let camT=0,camD=1;
   // tomadas: alvo, meia largura e meia altura que têm de caber, giro, inclinação, campo e deslocamento vertical na tela (oy > 0 sobe o assunto)
   const geral=(oy,z=0)=>({alvo:[0,1.5,0],hw:1.72,hh:1.72,yaw:0,pit:.05+z,fov:38,oy});

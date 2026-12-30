@@ -1,5 +1,7 @@
 # Campeonato de Kart
 
+**[Abrir o app](https://gleidisonjr.github.io/Gleidisonjr/)**
+
 Web app de celular para um campeonato de kart entre amigos: ranking, resultados, estatísticas, gamificação e um replay 3D das corridas no Kartódromo de Várzea Grande (MT).
 
 ![Largada no replay 3D](docs/pista_largada.jpg)

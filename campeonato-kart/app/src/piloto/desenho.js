@@ -1,6 +1,7 @@
 // Desenho em canvas da carta do piloto (três estilos) e da carteirinha. A mesma função desenha a carta grande, a miniatura do álbum e a imagem salva:
 // o que aparece na tela é o que vai para a galeria. Unidades de desenho fixas (carta 1000×1400, carteirinha 1600×1009); o tamanho real vem da escala do canvas.
 import{S}from'../base.js';
+import{cartaDono}from'./dono.js';
 export const W=1000,H=1400,CW=1600,CH=1009;
 const AM='#ffd500',TAN=Math.tan(12*Math.PI/180);
 
@@ -13,7 +14,7 @@ const FONTES=['italic 900 80px b-ec','750 40px b-ec','600 34px b-s','800 34px b-
 let fp=null;
 export const fontes=()=>fp??=Promise.all(FONTES.map(f=>document.fonts.load(f))).catch(()=>0);
 // junta ao modelo as imagens de que o desenho precisa (rosto, emblema e moldura do elo)
-export async function prepara(m,semFoto){const[ , rosto,fotoImg,emb,mold]=await Promise.all([fontes(),capacete(m.nome),m.foto&&!semFoto?img(m.foto):null,img(`img/h${m.elo.i}.webp`),img(`img/f${m.elo.i}.webp`)]);return{...m,rosto,fotoImg,emb,mold}}
+export async function prepara(m,semFoto){const[ , rosto,fotoImg,emb,mold,retrato]=await Promise.all([fontes(),capacete(m.nome),m.foto&&!semFoto?img(m.foto):null,img(`img/h${m.elo.i}.webp`),img(`img/f${m.elo.i}.webp`),m.dono?img(`img/kitdono${m.dono}g.webp`):null]);return{...m,rosto,fotoImg,emb,mold,retrato}}
 
 // ───── utilidades de desenho
 const I=n=>`italic 900 ${n}px b-ec`,R=(n,w=750)=>`${w} ${n}px b-ec`,F=(n,w=600)=>`${w} ${n}px b-s`;
@@ -169,14 +170,15 @@ const SB=new WeakMap();
 function sombra(im){let c=SB.get(im);if(!c){c=document.createElement('canvas');c.width=256;c.height=240;const y=c.getContext('2d');y.drawImage(im,0,0,256,240);y.globalCompositeOperation='source-in';y.fillStyle='#000';y.fillRect(0,0,256,240);SB.set(im,c)}return c}
 
 const PINTAS={tv,metal,cromo};
+const carteDono=(x,d)=>cartaDono(x,d,{emblema,cobre,chip});
 // desenha a carta no canvas, no tamanho que ele tiver; `PINTA` troca o jogo de desenhos (a carta especial usa o dela, de raro.js) (window.__piT, se um teste criar, recebe o tempo de cada desenho)
-export function pinta(cv,est,d,mini,fundo,PINTA=PINTAS){const x=cv.getContext('2d'),k=cv.width/W;x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,W,H);if(fundo){x.fillStyle=fundo;x.fillRect(0,0,W,H)}x.textBaseline='alphabetic';espaco(x,'0px');const t0=performance.now();try{(PINTA[est]||tv)(x,mini?{...d,mini:true,larg:cv.width}:d)}catch(er){console.error(er)}if(window.__piT){try{x.getImageData(0,0,1,1)}catch(_){}window.__piT.push([est,cv.width,+(performance.now()-t0).toFixed(1)])}}
+export function pinta(cv,est,d,mini,fundo,PINTA=PINTAS){const x=cv.getContext('2d'),k=cv.width/W;x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,W,H);if(fundo){x.fillStyle=fundo;x.fillRect(0,0,W,H)}x.textBaseline='alphabetic';espaco(x,'0px');const t0=performance.now();try{(d.dono&&PINTA===PINTAS?carteDono:PINTA[est]||tv)(x,mini?{...d,mini:true,larg:cv.width}:d)}catch(er){console.error(er)}if(window.__piT){try{x.getImageData(0,0,1,1)}catch(_){}window.__piT.push([est,cv.width,+(performance.now()-t0).toFixed(1)])}}
 // contorno de cada estilo em CSS (para o brilho e o toque acompanharem a forma)
-export const FORMA={tv:'none',metal:`polygon(${CH_/10}% 0,100% 0,100% ${100-CH_/14}%,${100-CH_/10}% 100%,0 100%,0 ${CH_/14}%)`,cromo:'inset(0 round 4.8% / 3.43%)'};
+export const FORMA={tv:'none',metal:`polygon(${CH_/10}% 0,100% 0,100% ${100-CH_/14}%,${100-CH_/10}% 100%,0 100%,0 ${CH_/14}%)`,cromo:'inset(0 round 4.8% / 3.43%)',dono:'inset(0 round 5.4% / 3.86%)'};
 // o verso é a mesma placa vista por trás: o chanfro troca de lado
 export const FORMAV={...FORMA,metal:`polygon(0 0,${100-CH_/10}% 0,100% ${CH_/14}%,100% 100%,${CH_/10}% 100%,0 ${100-CH_/14}%)`};
 // fundo da imagem salva (os cantos fora da carta)
-export const FUNDO={tv:'#000',metal:'#101114',cromo:'#24272c'};
+export const FUNDO={tv:'#000',metal:'#101114',cromo:'#24272c',dono:'#0c0b0d'};
 
 // ═════ CARTEIRINHA (1600×1009)
 export const dataBr=v=>{const m=/^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(String(v??''));return m?(m[3]?m[3]+'/':'')+m[2]+'/'+m[1]:String(v??'')};
@@ -205,7 +207,7 @@ export function carteiraFrente(x,c,d){const[ca,cb]=d.cor,ei=d.elo.i,[m,l,k]=corE
   g=x.createRadialGradient(1380,400,20,1380,400,330);g.addColorStop(0,al(l,.72));g.addColorStop(1,al(l,0));x.fillStyle=g;x.fillRect(1000,0,600,PY);x.restore();
   pol(x,l,[[ex-18,0],[ex,0],[ex-PY*TAN,PY],[ex-18-PY*TAN,PY]]);
   if(d.kitImg)kitPoster(x,d.kitImg,1378,52,640,410);else emblema(x,d.emb,ei,1384,346,400,410);
-  tx(x,d.elo.nome,1544,776,I(cabe(x,d.elo.nome,I,104,372)),'#fff','right');tx(x,d.kitImg?'Kit do elo':'Elo',1558,686,F(40,650),l,'right');
+  tx(x,d.elo.nome,1544,776,I(cabe(x,d.elo.nome,I,104,372)),'#fff','right');tx(x,d.kitDono?'Manto Real, elo':d.kitImg?'Kit do elo':'Elo',1558,686,F(40,650),l,'right');
   // foto 3×4; com o kit no painel, o emblema do elo vira selo da foto
   const px=84,py=196,pw=356,ph=474;x.fillStyle='rgba(0,0,0,.3)';rr(x,px+10,py+14,pw,ph,22);x.fill();rr(x,px,py,pw,ph,22);x.fillStyle='#fff';x.fill();
   x.save();rr(x,px+12,py+12,pw-24,ph-24,12);x.clip();g=x.createLinearGradient(0,py,0,py+ph);g.addColorStop(0,mix(ca,'#ffffff',.22));g.addColorStop(1,mix(ca,'#000000',.42));x.fillStyle=g;x.fillRect(px,py,pw,ph);

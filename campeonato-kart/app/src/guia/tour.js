@@ -12,12 +12,12 @@ const menus=()=>{try{return B.menus?.()||{lista:[]}}catch(_){return{lista:[]}}};
 const AREAS={
 campeonato:['trofeu','Quem está na frente, o que falta para o título e cada corrida, bateria a bateria.'],
 pilotos:['capacete','Tudo de cada um: ficha, kart e roupa do elo, cartas, medalhas e o confronto entre dois pilotos.'],
-clube:['pessoas','A vida do grupo: voto no piloto do dia, cartaz da próxima corrida, patrocinadores, regras e a Ajuda.']};
+clube:['pessoas','A vida do grupo: piloto do dia, patrocinadores, regras e a Ajuda.']};
 
 function passos(){const P=[],M=mapa(),org=S.org;
   P.push({id:'oi',cheio:1});
-  P.push({id:'quem',t:'Quem é você?',tx:'Toque no seu nome. O app passa a mostrar a sua posição e o seu rival, e você pode votar.',quem:1});
-  P.push({id:'inicio',alvo:['inicio'],sel:'.lado [data-g="inicio"]',ir:'inicio',t:'Início',i:'casa',tx:'A próxima corrida, como você está e o último resultado. É só abrir e olhar.'+(S.ex?' O selo "exemplo" avisa que os números são simulados: ele some quando sair a primeira corrida de verdade.':'')});
+  P.push({id:'quem',t:'Quem é você?',tx:'Toque no seu nome. O app passa a mostrar a sua posição e o seu rival.',quem:1});
+  P.push({id:'inicio',alvo:['inicio'],sel:'.lado [data-g="inicio"]',ir:'inicio',t:'Início',i:'casa',tx:'Como você está e o último resultado. É só abrir e olhar.'+(S.ex?' O selo "exemplo" avisa que os números são simulados: ele some quando sair a primeira corrida de verdade.':'')});
   // arranjo com botão Menu, sem as áreas na barra: um passo só, no botão
   const tem=q=>[...(fora()?.querySelectorAll(q)||[])].some(vis),um=tem('.nav [data-guia="busca"]')&&!tem('.nav [data-guia^="area:"]')&&!tem('.lado nav');
   if(um)P.push({id:'area:campeonato',alvo:['busca'],ir:'inicio',t:'Menu',i:'grade',tx:'Tudo o que não está na barra mora aqui, separado por assunto e com busca.',tem:M.filter(a=>a.area!=='pista').map(a=>({curto:a.nome,icone:AREAS[a.area]?.[0]||'chave'}))});
@@ -25,7 +25,7 @@ function passos(){const P=[],M=mapa(),org=S.org;
     P.push({id:'area:'+a.area,alvo:['area:'+a.area],sel:`.lado nav[aria-label="${a.nome}"]`,ir:'inicio',t:a.nome,i:x?.[0]||a.itens[0]?.icone||'vai',tx:x?.[1]||'O que mora aqui:',tem:a.itens.filter(i=>!i.dentro).slice(0,6)})}
   const pp=P.findIndex(p=>p.id==='area:campeonato');
   P.splice(pp<0?P.length:pp+1,0,{id:'pista',alvo:['pista','area:pista'],sel:'.lado [data-g="pista"]',ir:'inicio',t:'Pista 3D',i:'d3',tx:'O kartódromo em 3D, de dia e de noite. Reveja qualquer bateria, com cada kart nas cores do elo do piloto.'});
-  if(org){P.push({id:'org',alvo:['organizar','area:organizar','org'],sel:'[data-g="org"],[data-ir="org"],.lado nav[aria-label="Organizador"]',ir:B.menus&&REG.r['a-clube']||tem('.nav [data-guia="area:clube"]')?'a-clube':'org',t:'Organizar',i:'chave',tx:'Fica no Clube e só aparece para quem organiza: corridas, próxima etapa, pilotos, regras e anúncios.'});
+  if(org){P.push({id:'org',alvo:['organizar','area:organizar','org'],sel:'[data-g="org"],[data-ir="org"],.lado nav[aria-label="Organizador"]',ir:B.menus&&REG.r['a-clube']||tem('.nav [data-guia="area:clube"]')?'a-clube':'org',t:'Organizar',i:'chave',tx:'Fica no Clube e só aparece para quem organiza: corridas, pilotos, regras e anúncios.'});
     P.push({id:'lancar',alvo:['lancar'],sel:'[data-ir="lancar"]',ir:'org',t:'Lançar corrida',i:'mais',tx:'Depois da corrida, fotografe a folha de tempos aqui. O app preenche, você confere e publica.'})}
   P.push({id:'ajuda',alvo:['ajuda'],ir:'ranking',topo:1,t:'Ficou na dúvida?',i:'interroga',tx:'Este botão está em toda tela e explica cada parte dela. A Ajuda completa fica no Clube.'});
   P.push({id:'fim',fim:1});

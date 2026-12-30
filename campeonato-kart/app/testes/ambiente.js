@@ -11,7 +11,7 @@ class Banco{ // imita a capacidade db: snapshots congelados, regras por caminho,
     return{collection:c=>({onSnapshot(f){const o={c,f};B.ou.push(o);setTimeout(()=>f(col(c)),1);return()=>B.ou.splice(B.ou.indexOf(o),1)}}),
       doc:p=>({get:async()=>snap(p.split('/')[1],B.d[p.split('/')[0]]?.[p.split('/')[1]]),set:v=>esc(p,(o,i)=>o[i]=structuredClone(v)),update:v=>esc(p,(o,i)=>{if(!o[i])throw{code:'invalid_argument'};o[i]=junta({...o[i]},structuredClone(v))})})}}
 }
-async function abre({agora='2026-12-25T15:00:00Z',banco,uid='u1',nivel='admin',sample=null,semBanco=false,local=false,guardado={}}={}){
+async function abre({agora='2026-12-25T15:00:00Z',banco,uid='u1',nivel='admin',sample=null,semBanco=false,local=false,guardado={},exemplo=true,publicado=null}={}){
   let t=Date.parse(agora);const mem={...guardado},erros=[];
   const w={console:{...console,error:(...a)=>erros.push(a)},setTimeout:(f,n,...a)=>{const h=setTimeout(f,n,...a);if(n>3000)h.unref();return h},clearTimeout,matchMedia:()=>({matches:false}),structuredClone,
     localStorage:{getItem:k=>mem[k]??null,setItem:(k,v)=>mem[k]=String(v),removeItem:k=>delete mem[k]},createImageBitmap:async()=>({width:4000,height:3000,close(){}}),btoa,
@@ -19,7 +19,8 @@ async function abre({agora='2026-12-25T15:00:00Z',banco,uid='u1',nivel='admin',s
   w.window=w;
   if(!local){const cap={user:{canEdit:async()=>nivel==='admin',id:async()=>uid,can:async()=>nivel==='view'?false:true},db:semBanco?null:(banco??=new Banco()).visao({uid,nivel}),sample,downloads:{save:async()=>{}}};w.claude={use:async n=>cap[n]??null}}
   const c=vm.createContext(w);vm.runInContext('globalThis.__r={t:0};Date.now=()=>__r.t',c);w.__r.t=t;
-  vm.runInContext(ler('lib.js')+';window.K=K',c);vm.runInContext(ler('dados.js'),c);vm.runInContext(ler('nucleo.js'),c);
+  if(exemplo)w.KART_ELO_ANTIGO=true;
+  vm.runInContext(ler('lib.js')+';window.K=K',c);if(exemplo)vm.runInContext(ler('testes/exemplo.js'),c);if(publicado)w.KART_PUBLICADO=publicado;vm.runInContext(ler('dados.js'),c);vm.runInContext(ler('nucleo.js'),c);
   await w.NUCLEO.pronto;await new Promise(r=>setTimeout(r,5));
   return{N:w.NUCLEO,KIT:w.KIT,K:w.K,B:w.KART_DADOS,w,banco,mem,erros,relogio:s=>w.__r.t=Date.parse(s)}}
 module.exports={abre,Banco};

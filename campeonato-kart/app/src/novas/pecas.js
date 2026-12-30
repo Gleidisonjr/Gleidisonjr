@@ -2,11 +2,11 @@
 import{S,e,ic,capa,cores,calmo,SOLTA,secretaFechada,medSvg,medFechada}from'../base.js';
 // A marca de dado simulado é uma só, a do ui: selo() de base.js, que ele põe no cabeçalho de toda tela (tela()/cab()), em toda folha e no topo dos cartões (cartoes()).
 // Todas as telas novas passam por esses três, então nenhuma fica sem a marca. Aqui sobra só a etiqueta do teste real (a cor se ajusta ao fundo: .nv-ex no CSS).
-export const marca=()=>S.temp==='teste'?'<span class="nv-ex">teste real, 05/09/2026</span>':'';
+export const marca=()=>S.temp==='teste'?'<span class="nv-ex">pré-temporada 2026</span>':'';
 // linha de apoio (com a etiqueta do teste, quando for o caso): o texto quebra como um bloco, sem deixar palavra órfã
 export const comSelo=t=>`<p class="s nv-sl">${marca()}<span>${t}</span></p>`;
 // estado "ainda é cedo": ocupa a tela inteira, com título, uma frase, um caminho e o kart no pé
-export const cedo=(t,p,bt='',car=0)=>`<div class="nv-cedo"><h1 class="T">${t}</h1><p>${p}</p>${bt||(S.temp==='teste'||!S.D.R.length?`<button class="bt" data-a="folha" data-v="temporada">${ic('cal')}Trocar de temporada</button>`:'')}<div class="carro kart" data-vi><img src="car/${car}.webp" alt=""></div></div>`;
+export const cedo=(t,p,bt='',car=0)=>`<div class="nv-cedo"><h1 class="T">${t}</h1><p>${p}</p>${bt||((S.temp==='teste'||!S.D.R.length)&&S.N.temporadas().length>1?`<button class="bt" data-a="folha" data-v="temporada">${ic('cal')}Trocar de temporada</button>`:'')}<div class="carro kart" data-vi><img src="car/${car}.webp" alt=""></div></div>`;
 // ───── conquista secreta: decide quem OLHA (regra única da casca, `secretaFechada` de base.js). Quem está no aparelho e ainda não ganhou
 // nunca vê nome, desenho nem motivo; vê a medalha fechada. Enquanto a casca não traz o ajudante, vale a mesma regra feita aqui: secreta é fechada para quem não a tem.
 export const fechada=b=>{if(!b||!b.secreta)return false;if(typeof secretaFechada==='function')try{return!!secretaFechada(b)}catch(_){return true}return!S.D?.P?.[S.eu]?.c?.[b.id]};

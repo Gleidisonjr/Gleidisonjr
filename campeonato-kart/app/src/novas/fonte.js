@@ -11,7 +11,7 @@ export const chave=()=>S.temp+'|'+S.D.R.length+'|'+(S.D.R[S.D.R.length-1]?.id||'
 export const regras=()=>tenta(()=>S.N?S.N.regras():undefined,()=>S.KIT.rules);
 export const hoje=()=>tenta(()=>S.N?S.N.hoje(S.temp):undefined,()=>S.KIT.HOJE||'');
 export const ano=()=>S.ex?'2027':/^\d{4}$/.test(S.temp)?S.temp:(S.D.R[0]?.date||hoje()).slice(0,4);
-export const nomeTemp=()=>S.temp==='teste'?'teste de setembro':ano();
+export const nomeTemp=()=>S.temp==='teste'?'pré-temporada 2026':ano();
 export const valeTitulo=()=>S.temp!=='teste'&&S.temp!=='tudo';
 
 // ───── título
@@ -41,7 +41,7 @@ export const karts=()=>guarda('karts',()=>{const k=tenta(()=>A()?.karts(S.temp),
 
 // ───── temporadas que entram nos recordes e no hall: as reais juntas (com o teste); o exemplo fica sozinho
 const temporadas=()=>{const N=S.N;if(!N||S.ex||S.temp==='teste')return[{id:S.temp,nome:nomeTemp(),D:S.D,semTitulo:S.temp==='teste'}];
-  const ts=tenta(()=>N.temporadas().filter(t=>!t.exemplo&&!t.vazia),()=>[]),o=[{id:'teste',nome:'teste de setembro',D:tenta(()=>N.dados('teste'),()=>null),semTitulo:true},...ts.filter(t=>t.id!=='teste').map(t=>({id:t.id,nome:t.id,D:t.id===S.temp?S.D:tenta(()=>N.dados(t.id),()=>null)}))].filter(t=>t.D?.R.length);
+  const ts=tenta(()=>N.temporadas().filter(t=>!t.exemplo&&!t.vazia),()=>[]),o=[{id:'teste',nome:'pré-temporada 2026',D:tenta(()=>N.dados('teste'),()=>null),semTitulo:true},...ts.filter(t=>t.id!=='teste').map(t=>({id:t.id,nome:t.id,D:t.id===S.temp?S.D:tenta(()=>N.dados(t.id),()=>null)}))].filter(t=>t.D?.R.length);
   return o.sort((a,b)=>a.D.R[0].date.localeCompare(b.D.R[0].date))};
 export const escopo=()=>S.ex||S.temp==='teste'||!S.N?S.temp:'tudo';
 // recordes: listas do núcleo + o que só o cálculo local traz (quanto cada recorde baixou, por modelo, as dez voltas)

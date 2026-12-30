@@ -1,9 +1,10 @@
 import{S,tm,tmo,ic,e,pl,mil,cores,cor,capa,piloto,euP,corrida,etapaDe,batDe,longa,curta,premio,medSvg,medFechada,medDe,medSaiu,medOrdem,MED_TETO,secretaFechada,ehZoa}from'./base.js';
 import{nomeTemp,CRIT,crit,LEG,filtros,cqf}from'./telas.js';
 const K=new Proxy({},{get:(_,k)=>k==='tm'?tm:S.K[k]});
-const lista=(a,sel)=>`<div class="ops">${S.D.L.map(p=>`<button data-a="${a}" data-v="${e(p.name)}" aria-pressed="${p.name===sel}">${capa(p.name,38)}<span>${e(p.name)}</span><span class="s" style="flex:none">${p.rank}º</span></button>`).join('')}</div>`;
+const lista=(a,sel)=>`<div class="ops">${S.D.L.map(p=>`<button data-a="${a}" data-v="${e(p.name)}" aria-pressed="${p.name===sel}">${capa(p.name,38)}<span>${e(p.name)}</span><span class="s" style="flex:none">${S.D.R.length?p.rank+'º':''}</span></button>`).join('')}</div>`;
 export const F={
-temporada:()=>['Temporada',`<div class="ops">${S.N.temporadas().map(t=>`<button data-a="temp" data-v="${e(t.id)}" aria-pressed="${t.id===S.temp}"><span>${e(t.nome)}<br><span class="s">${t.exemplo?'Resultados simulados, para conhecer o app':t.id==='teste'?'Duas baterias de verdade, não contam pontos':t.vazia?'Ainda sem corridas':'Temporada oficial'}</span></span>${t.id===S.temp?ic('ok'):''}</button>`).join('')}</div>`],
+admin:()=>['Administrador',`<p>Só o administrador lança corrida, e só com a foto da folha de tempos.</p><p class="s" style="margin-top:10px">O login é o da conta do GitHub do administrador. Qualquer outra conta não consegue gravar.</p><a class="bt a" style="width:100%;margin-top:16px;text-decoration:none" target="_blank" rel="noopener" href="${e(S.N.admin)}">${ic('foto')}Entrar e enviar a folha</a>`],
+temporada:()=>['Temporada',`<div class="ops">${S.N.temporadas().map(t=>`<button data-a="temp" data-v="${e(t.id)}" aria-pressed="${t.id===S.temp}"><span>${e(t.nome)}<br><span class="s">${t.exemplo?'Resultados simulados, para conhecer o app':t.id==='teste'?'As baterias de 2026, não contam para o campeonato':t.vazia?'Ainda sem corridas':'Temporada oficial'}</span></span>${t.id===S.temp?ic('ok'):''}</button>`).join('')}</div>`],
 eusou:()=>{const fora=S.N.pilotos().filter(n=>!S.D.P[n]);return['Eu sou…',`<p class="s" style="padding-bottom:10px">O app lembra de você neste aparelho.</p>`+lista('soueu',S.eu)+(fora.length?`<div class="ops">${fora.map(n=>`<button data-a="soueu" data-v="${e(n)}" aria-pressed="${n===S.eu}">${capa(n,38)}<span>${e(n)}</span></button>`).join('')}</div>`:'')]},
 ordem:()=>['Ordenar por',`<div class="ops">${Object.entries(CRIT).map(([k,c])=>`<button data-a="crit" data-v="${k}" aria-pressed="${k===crit}"><span>${c[0]}<br><span class="s">${k==='pontos'?'A classificação do campeonato.':LEG[k]}</span></span>${k===crit?ic('ok'):''}</button>`).join('')}</div>`],
 filtro:n=>{const meu=!n||n===S.eu;return['Mostrar',`<div class="ops">${filtros().map(([k,t,d])=>`<button data-a="cqf" data-v="${k}" aria-pressed="${k===cqf}"><span>${k==='minhas'&&!meu?'Ganhas':t}<br><span class="s">${d}</span></span>${k===cqf?ic('ok'):''}</button>`).join('')}</div>`]},
@@ -33,7 +34,7 @@ export async function desenhaCard(box){const r=corrida(box.dataset.id);if(!r)ret
   const cabe=(s,n,larg)=>{x.font=I(n);const m=x.measureText(s).width;return m>larg?n*larg/m:n};
   const pol=(co,...p)=>{x.fillStyle=co;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.fill()};
   x.fillStyle='#ffd500';x.fillRect(0,0,1080,1350);pol('#000',[720,0],[1080,0],[1080,640],[583,640]);
-  const et=etapaDe(r)?'Etapa '+etapaDe(r):S.temp==='teste'?'Teste':String(r.title||'Corrida').replace(/,?\s*bateria\s*\d+/i,'').trim()||'Corrida';
+  const et=etapaDe(r)?'Etapa '+etapaDe(r):S.temp==='teste'?'Pré-temporada':String(r.title||'Corrida').replace(/,?\s*bateria\s*\d+/i,'').trim()||'Corrida';
   t(et,56,150,I(cabe(et,130,560)));t(`Bateria ${batDe(r)}, ${longa(r.date)}`,60,208,'600 36px b-s');
   if(w){const h=await cap(w.who,480);if(h)x.drawImage(h,560,96,480,451);const nm=w.who.toUpperCase();pol('#fff',[0,430],[1000,430],[952,640],[0,640]);t(nm,50,606,I(cabe(nm,230,860)))}
   x.fillStyle='#000';x.fillRect(0,640,1080,710);let y=664;

@@ -92,7 +92,7 @@ export const hora=t=>e(String(t||'').replace(':','h'));
 export const etapaDe=r=>{const m=/Etapa (\d+)/i.exec(r.title||'');return m?+m[1]:null};
 export const batDe=r=>{const m=/[Bb]ateria (\d+)/.exec(r.title||'');return m?+m[1]:S.D.R.filter(q=>q.date===r.date).indexOf(r)+1||1};
 // nome do dia de corrida: "Etapa 3", ou o nome livre que o organizador deu ("GP de Verão")
-export const nomeEt=r=>{const n=etapaDe(r);return n?'Etapa '+n:S.temp==='teste'?'Teste':e(String(r.title||'Corrida').replace(/,?\s*bateria\s*\d+/i,'').trim()||'Corrida')};
+export const nomeEt=r=>{const n=etapaDe(r);return n?'Etapa '+n:S.temp==='teste'?'Pré-temporada':e(String(r.title||'Corrida').replace(/,?\s*bateria\s*\d+/i,'').trim()||'Corrida')};
 export const tmo=v=>v?tm(v):'–';
 // letra que encolhe para o nome caber: n letras numa largura (expressão CSS), entre mín e máx px
 export const cabe=(nome,larg,max,min=16,em=.47)=>`font-size:clamp(${min}px,calc(${larg} / ${(Math.max(3,String(nome).length)*em).toFixed(2)}),${typeof max==='number'?max+'px':max})`;
@@ -137,7 +137,7 @@ export const premio=(id,pad)=>{try{return String(S.N?.tituloPremio?.(id,pad,S.te
 // Sem `acao`, escolher grava a opção e refaz a tela sozinho; com `acao:'nv-fver'`, o toque chama a ação do pacote (data-v = valor) e quem grava é ela.
 const PAB={};
 export const abreProposta=k=>PAB[k]=!PAB[k];
-export const proposta=(k,ops,o={})=>{const L=ops.map(x=>Array.isArray(x)?{v:String(x[0]),nome:x[1]}:{...x,v:String(x.v)});if(L.length<2)return'';const v=String(o.atual??opcao(k,o.padrao??L[0].v)),at=L.find(x=>x.v===v)||L[0],ab=!!PAB[k];
+export const proposta=(k,ops,o={})=>{const L=ops.map(x=>Array.isArray(x)?{v:String(x[0]),nome:x[1]}:{...x,v:String(x.v)});if(L.length<2||!S.org)return'';const v=String(o.atual??opcao(k,o.padrao??L[0].v)),at=L.find(x=>x.v===v)||L[0],ab=!!PAB[k];
   return`<div class="prp${ab?' ab':''}" data-k="${e(k)}"><button class="prl" data-a="prp" data-v="${e(k)}" aria-expanded="${ab}"><span>${e(o.nome||'Proposta de visual')}: <b>${e(at.nome)}</b></span><small>${L.indexOf(at)+1} de ${L.length}</small>${ic('baixo')}</button><div class="prv"${ab?'':' hidden'}><p>Escolha provisória: qual fica melhor?</p><div class="seg" role="group" aria-label="Escolher a versão">${L.map(x=>`<button data-a="${o.acao?e(o.acao):'prpv'}" data-k="${e(k)}" data-v="${e(x.v)}" aria-pressed="${x===at}">${e(x.nome)}</button>`).join('')}</div></div></div>`};
 // escolha recolhida (ordenar por, mostrar): um botão que diz o que está valendo e abre a folha com as opções
 export const escolha=(rot,val,folha)=>`<button class="esb toc" data-a="folha" data-v="${e(folha)}"><span>${e(rot)}</span><b>${e(val)}</b>${ic('baixo')}</button>`;

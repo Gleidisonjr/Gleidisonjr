@@ -24,6 +24,8 @@ const FOTO=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/,fotoOk=v=>typ
 const HEX=/^#[0-9a-f]{6}$/i;
 
 // ---------- estado ----------
+// versão de visualização: os dados vêm prontos no arquivo publicado.js, sem banco, sem conta e sem nada para editar
+const PUB=window.KART_PUBLICADO&&typeof window.KART_PUBLICADO==='object'?window.KART_PUBLICADO:null;
 const E={modo:'local',carregando:true,aviso:'',adm:false,como:null,uid:null,negado:false,podeGravar:null,
   races:{},settings:{},pessoas:{},rules:{...DEF},alias:{},looks:{},fotos:{},eu:null,banco:null,sample:null,dl:null,user:null};
 let ensaio={votos:{},vai:null};const T0=Date.now(); // votos e presença do exemplo: só na memória
@@ -67,12 +69,12 @@ let reais_=null;
 const reais=()=>reais_||(reais_=(()=>{const m={};for(const r of B0.TEST)m[r.id]=r;for(const id in E.races){const r=E.races[id];if(obj(r).deleted)delete m[id];else{const l=limpa(r,id);if(l)m[l.id]=l}}return Object.values(m).sort(ordemR)})());
 
 const temReal=()=>reais().some(r=>anoReal(r.season));
-const temporada=()=>temReal()?reais().filter(r=>anoReal(r.season)).map(r=>r.season).sort().pop():'exemplo';
+const temporada=()=>temReal()?reais().filter(r=>anoReal(r.season)).map(r=>r.season).sort().pop():EXs.length?'exemplo':B0.TEST.length?'teste':String(Math.max(2027,+hojeReal().slice(0,4)));
 const ide=id=>id==null?temporada():String(id);
 const hoje=id=>ide(id)==='exemplo'?B0.HOJE:hojeReal();
 const corridas=id=>{id=ide(id);return id==='exemplo'?EXs:id==='tudo'?reais():reais().filter(r=>r.season===id)};
 const temporadas=()=>{const real=temReal(),a=[...new Set(['2027',...reais().map(r=>r.season).filter(anoReal),...(+hojeReal().slice(0,4)>2027?[hojeReal().slice(0,4)]:[])])].sort().reverse(),L=a.map(s=>({id:s,nome:'Temporada '+s,exemplo:false,vazia:!corridas(s).length,menu:!real}));
-  const ex={id:'exemplo',nome:'Temporada de exemplo',exemplo:true,vazia:false,menu:real},te={id:'teste',nome:'Teste (set/2026)',exemplo:false,vazia:!corridas('teste').length,menu:true};return real?[...L,te,ex]:[ex,...L,te]};
+  const ex={id:'exemplo',nome:'Temporada de exemplo',exemplo:true,vazia:false,menu:real},te={id:'teste',nome:'Pré-temporada 2026',exemplo:false,vazia:!corridas('teste').length,menu:true};if(!B0.TEST.length&&!corridas('teste').length)return EXs.length?(real?[...L,ex]:[ex,...L]):L;return!EXs.length?(real?[...L,te]:[te,...L]):real?[...L,te,ex]:[ex,...L,te]};
 
 // ---------- pontos e temporada montada ----------
 const pts=(r,x,f)=>{const v=x.pos?(E.rules.points[x.pos-1]||0)+(f?E.rules.best:0):E.rules.nc;return r.final&&FUTURO.pesoFinal!==1?Math.round(v*FUTURO.pesoFinal):v};
@@ -86,9 +88,13 @@ const forma=D=>{D.R.forEach(r=>{r.f??=null;r.reg??=null;r.med??=null;r.xs.forEac
 let cache={},memo=new Map();
 // baterias ainda não reveladas (só na memória): as contas seguem como se não existissem. abre = id que pode aparecer mesmo oculto; '*' = todos
 const OC=new Set(),fora=abre=>OC.size&&abre!=='*'?r=>r.id===abre||!OC.has(r.id):()=>true;
+// quem é do grupo e ainda não correu na temporada entra no fim da lista, zerado
+const comGrupo=D=>{const meios=[...new Set(D.R.map(r=>K.half(r.date)))];B0.GRUPO.forEach(n=>{const name=who(n);if(D.P[name])return;
+  D.L.push(D.P[name]={name,runs:[],got:{},elo:1000,eh:{},cum:{},drop:0,half:Object.fromEntries(meios.map(s=>[s,0])),tot:0,at:()=>0,pod:0,c:Object.fromEntries(K.ALL.map(b=>[b.id,0])),best:null,gap:null,delta:null,xp:0,rank:D.L.length+1})});
+  if(!D.R.length)D.L.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')).forEach((p,i)=>{p.rank=i+1})};
 const dadosCom=(id,abre='')=>{id=ide(id);if(!OC.has(abre)&&(abre!=='*'||!OC.size))abre='';const k=abre?id+'|'+abre:id,c=cache[k],h=hoje(id);const s=marcaExtra(id);if(c&&c.h===h){if(c.s!==s){c.s=s;K.career(c.D,extras(c.C,id))}return c.D}
   const f=fora(abre),L=corridas(id).filter(f),C=id==='exemplo'||id==='teste'||id==='tudo'?L:reais().filter(r=>r.season!=='teste').filter(f);
-  const M=extras(monta(C,h),id),D=forma(K.career(L.length===C.length&&L.every((r,i)=>r===C[i])?M:monta(L,h),M));D.id=id;cache[k]={h,D,C:M,s};return D};
+  const M=extras(monta(C,h),id),D=forma(K.career(L.length===C.length&&L.every((r,i)=>r===C[i])?M:monta(L,h),M));if(anoReal(id))comGrupo(D);D.id=id;cache[k]={h,D,C:M,s};return D};
 const dados=id=>dadosCom(id);
 const zera=tudo=>{reais_=null;quebradas.clear();cache=tudo?{}:Object.fromEntries(Object.entries(cache).filter(([k])=>k.split('|')[0]==='exemplo'));memo=new Map()};
 const ocultar=ids=>{const n=new Set((Array.isArray(ids)?ids:[]).filter(x=>typeof x==='string'&&x&&!visto('podio:'+x)));if(n.size===OC.size&&[...n].every(x=>OC.has(x)))return;OC.clear();n.forEach(x=>OC.add(x));zera(true);avisa('corridas')};
@@ -117,7 +123,7 @@ const escreve=(metodo,p,d,quem)=>{const vai=async()=>{if(!E.banco)throw Erro('En
   const r=cadeia.then(vai);cadeia=r.catch(()=>{});return r}; // uma escrita por vez
 
 // ---------- papel ----------
-const podeOrganizar=()=>E.modo==='local'?E.como==='organizador':E.adm;
+const podeOrganizar=()=>!PUB&&(E.modo==='local'?E.como==='organizador':E.adm);
 const papel=()=>podeOrganizar()&&E.como!=='piloto'?'organizador':'piloto';
 const verComo=p=>{E.como=p==='piloto'||p==='organizador'?p:null;avisa('papel')};
 const soOrg=()=>{if(papel()!=='organizador')throw Erro('Só quem organiza pode fazer isso.','sem-permissao');if(!E.banco)throw Erro('Entre na sua conta para salvar.','sem-banco');if(E.carregando)throw Erro('Ainda estou carregando os dados salvos. Tente de novo em instantes.','carregando')};
@@ -129,7 +135,7 @@ const ajuste=async(id,d)=>{soOrg();d={...d,updatedAt:Date.now()};await escreve('
 // ---------- organizador: corrida ----------
 const semAcento=s=>key(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const dist=(a,b)=>{let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]};
-const pilotos=()=>guarda('pil',()=>[...new Set([...reais().flatMap(r=>r.results.map(x=>who(x.name))),...nomesDe(obj(E.settings.proxima).conf)])].filter(Boolean).sort((a,b)=>a.localeCompare(b,'pt-BR')));
+const pilotos=()=>guarda('pil',()=>[...new Set([...reais().flatMap(r=>r.results.map(x=>who(x.name))),...B0.GRUPO.map(who),...nomesDe(obj(E.settings.proxima).conf)])].filter(Boolean).sort((a,b)=>a.localeCompare(b,'pt-BR')));
 const sugerir=n=>{const nome=who(n),L=pilotos();if(!nome)return{nome:'',existe:false,parecidos:[]};if(L.includes(nome))return{nome,existe:true,parecidos:[]};const a=semAcento(nome),pa=a.split(' ');
   return{nome,existe:false,parecidos:L.map(q=>{const b=semAcento(q),pb=b.split(' ');const d=dist(a,b);return[q,a===b?0:pa.some(x=>x.length>2&&pb.includes(x))?1:d<=(Math.min(a.length,b.length)>5?2:1)?1+d:99]}).filter(x=>x[1]<99).sort((x,y)=>x[1]-y[1]).slice(0,3).map(x=>x[0])}};
 const normaliza=c=>{c=obj(c);const rows=(Array.isArray(c.results)?c.results:[]).map(x=>{x=obj(x);return{pos:inteiro(x.pos),name:txt(x.name,40),n:txt(x.n,6),model:txt(x.model,20),laps:inteiro(x.laps),total:tempoOu(x.total),best:tempoOu(x.best),bestLap:inteiro(x.bestLap),pen:inteiro(x.pen)||0,grid:inteiro(x.grid)}});
@@ -251,7 +257,7 @@ async function presenca(vai,id){const p=atualProx(id);if(!p)throw Erro('Nenhuma 
   await ligado();await gravaPessoa({presenca:{[p.id]:{vai:vai==null?null:!!vai,em:Date.now()}}});return confirmados(id)}
 const semente=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return()=>{h=Math.imul(h^h>>>15,2246822507)>>>0;h=(h^h>>>13)>>>0;return h/4294967296}};
 const achaR=id=>{const ex=EXs.find(r=>r.id===id);if(ex)return{r:ex,exemplo:true};const r=reais().find(q=>q.id===id);if(!r)throw Erro('Não achei essa corrida.','nao-existe');return{r,exemplo:false}};
-const fecha=(r,ex)=>{if(ex)return r.date===EXs[EXs.length-1].date?T0+31*36e5:0;if(!anoReal(r.season))return 0;const t=instante(r.date,r.start),l=r.lancadaEm;return(l>t&&l-t<7*DIA?l:t)+H48};
+const fecha=(r,ex)=>{if(!window.KART_VOTACAO)return 0;if(ex)return r.date===EXs[EXs.length-1].date?T0+31*36e5:0;if(!anoReal(r.season))return 0;const t=instante(r.date,r.start),l=r.lancadaEm;return(l>t&&l-t<7*DIA?l:t)+H48};
 // só a ordem de chegada e a melhor volta: a votação não pode chamar dados(), porque as conquistas dependem dela
 const leve=r=>{const xs=[...prepara(r).results].sort((a,b)=>(a.pos??99)-(b.pos??99)).map(x=>({...x,who:who(x.name)}));return{xs,f:xs.filter(x=>x.pos&&x.best).sort((a,b)=>a.best-b.best)[0]}};
 function cedulas(r,ex){const grade=new Set(r.results.map(x=>who(x.name))),V={};
@@ -289,7 +295,7 @@ async function prepararImagem(arq){for(const[l,q]of[[320,.85],[256,.75],[192,.7]
 
 // ---------- pacote da pista 3D ----------
 function paraPista(id,pedida){const s=id?(EXs.some(r=>r.id===id)?'exemplo':reais().find(r=>r.id===id)?.season||temporada()):(pedida&&temporadas().some(t=>t.id===pedida)?pedida:temporada()),D=dadosCom(s,id),n=D.R.length;
-  return{ranking:{titulo:s==='teste'?'TESTE SET/2026':'CAMPEONATO '+(s==='exemplo'?'2027':s),legenda:(s==='exemplo'?'Exemplo, ':'')+(n===1?'após 1 bateria':`após ${n} baterias`),linhas:D.L.slice(0,16).map(p=>({pos:p.rank,nome:p.name,pts:p.tot,elo:K.elo(p.elo).i}))},anuncios:anuncios(),premios:{volta:tituloPremio('volta','',s),eleito:tituloPremio('eleito','',s)},elos:Object.fromEntries(D.L.map(p=>[p.name,K.elo(p.elo).i])),
+  return{ranking:{titulo:s==='teste'?'PRÉ-TEMPORADA 2026':'CAMPEONATO '+(s==='exemplo'?'2027':s),legenda:(s==='exemplo'?'Exemplo, ':'')+(!n?'antes da largada':n===1?'após 1 bateria':`após ${n} baterias`),linhas:D.L.slice(0,16).map(p=>({pos:p.rank,nome:p.name,pts:p.tot,elo:K.elo(p.elo).i}))},anuncios:anuncios(),premios:{volta:tituloPremio('volta','',s),eleito:tituloPremio('eleito','',s)},elos:Object.fromEntries(D.L.map(p=>[p.name,K.elo(p.elo).i])),
     baterias:D.R.map(r=>({id:r.id,titulo:(s==='exemplo'?'Exemplo: ':'')+r.title,data:r.date,resultados:r.xs.map(x=>({nome:x.who,pos:x.pos??null,kart:x.n||'',voltas:x.laps??0,total:x.total??null,melhor:x.best??null,melhorVolta:x.bestLap??null,pen:x.pen||0}))})),abrir:id&&D.R.some(r=>r.id===id)?{bateria:id}:null}}
 
 // ---------- análises ----------
@@ -371,7 +377,7 @@ hall(id){id=ide(id);const h=hoje(id);return guarda('hal'+id+h,()=>{const anos=id
   anos.forEach(s=>{const D=dados(s),ano=s==='exemplo'?'2027':s;if(s==='teste'||!D.R.length)return;D.champs.forEach(c=>campeoes.push({temporada:s,semestre:+c.s.slice(-1),nome:c.name,pontos:c.pts,baterias:c.races}));if(h>ano+'-12-31')campeoes.push({temporada:s,semestre:null,nome:D.L[0].name,pontos:D.L[0].tot,baterias:D.R.length});
     const k=K.half(h),n=D.R.filter(r=>K.half(r.date)===k).length;if(n){const v=[...D.L].sort((a,b)=>{let d=b.half[k]-a.half[k];for(let i=1;!d&&i<21;i++)d=b.at(i)-a.at(i);return d||a.name.localeCompare(b.name)});em={temporada:s,semestre:+k.slice(-1),lider:v[0].name,pontos:v[0].half[k],vantagem:v[1]?v[0].half[k]-v[1].half[k]:null,vice:v[1]?.name||null,baterias:n}}});
   const{vitorias,podios,voltasRapidas,seqVitorias,seqPodios}=A.recordes(id==='exemplo'||id==='teste'?id:'tudo');return{campeoes:campeoes.reverse(),emDisputa:em,lideres:{vitorias,podios,voltasRapidas,seqVitorias,seqPodios}}})},
-retro(nome,id){id=ide(id);const D=dados(id),p=de(D,who(nome));if(!p)return null;return guarda('ret'+id+p.name+marcaExtra(id),()=>{const U=p.runs,ids=new Set(D.R.map(r=>r.id)),eh=Object.entries(p.eh),i0=eh.findIndex(([k])=>ids.has(k)),ini=i0>0?eh[i0-1][1]:1000,antes=id==='exemplo'||id==='teste'?[]:reais().filter(r=>r.season!=='teste'&&r.date<D.R[0].date).filter(fora()),pa=antes.length?extras(monta(antes,hoje(id)),id).P[p.name]:null;
+retro(nome,id){id=ide(id);const D=dados(id),p=de(D,who(nome));if(!p||!p.runs.length)return null;return guarda('ret'+id+p.name+marcaExtra(id),()=>{const U=p.runs,ids=new Set(D.R.map(r=>r.id)),eh=Object.entries(p.eh),i0=eh.findIndex(([k])=>ids.has(k)),ini=i0>0?eh[i0-1][1]:1000,antes=id==='exemplo'||id==='teste'?[]:reais().filter(r=>r.season!=='teste'&&r.date<D.R[0].date).filter(fora()),pa=antes.length?extras(monta(antes,hoje(id)),id).P[p.name]:null;
   const ganho=u=>{const i=eh.findIndex(([k])=>k===u.r.id);return Math.round(eh[i][1]-(i?eh[i-1][1]:1000))},mc=[...U].sort((a,b)=>(a.x.pos??99)-(b.x.pos??99)||ganho(b)-ganho(a))[0],mv=U.filter(u=>u.x.best).sort((a,b)=>a.x.best-b.x.best)[0],rv=K.rival(D,p),L=r=>({corrida:r.id,titulo:r.title,data:r.date}),curva=eh.filter(([k])=>ids.has(k)).map(([corrida,v])=>({corrida,v:Math.round(v)}));
   const km=U.reduce((a,u)=>{const m=/(\d{3,4})\s*m\b/.exec(u.r.track||'');return a+(m?+m[1]*((u.x.laps||0)+(u.x.pen||0)):0)},0)/1000,sq=A.recordes(id).seqPodios.find(x=>x.nome===p.name)?.n||0;
   return{nome:p.name,temporada:id,baterias:U.length,voltas:U.reduce((a,u)=>a+(u.x.laps||0),0),km:Math.round(km*10)/10,pontos:p.tot,pos:p.rank,vitorias:p.at(1),podios:p.pod,melhorVolta:mv?{tempo:mv.x.best,...L(mv.r)}:null,melhorCorrida:{...L(mc.r),pos:mc.x.pos??null,ganhou:ganho(mc)},rival:rv?{nome:rv.q.name,n:rv.n,frente:rv.w,distancia:rv.m}:null,elo:{inicio:Math.round(ini),fim:Math.round(p.elo),pico:Math.max(Math.round(ini),...curva.map(c=>c.v)),curva},xp:{inicio:pa?K.xp(pa):0,fim:p.xp},
@@ -481,7 +487,7 @@ function notasAte(D,rel,t){const L=[];D.L.forEach(p=>{const U=p.runs.filter(u=>u
   const R=est('rit','nr',.006),G=est('reg','ng',150),E_=est('evo','nr',.006,0),V=est('due','nd',.12,.5);
   L.forEach(m=>{m.v={ritmo:lim(m.rit==null?MEIO:emNota((R.c-m.rit)/R.s,m.nr)),regular:lim(m.reg==null?MEIO:emNota((G.c-m.reg)/G.s,m.ng)),podios:lim(notaPodio(m.pv,m.n)),evolucao:lim(m.evo==null?MEIO:emNota(m.evo/E_.s,m.nr)),duelos:lim(m.due==null?MEIO:emNota((m.due-.5)/V.s,m.nd)),presenca:lim(MEIO+(35+62*m.pre-MEIO)*(t+1)/(t+3.5))};m.geral=lim(Object.keys(PESO).reduce((s,k)=>s+m.v[k]*PESO[k],0)/100)});return new Map(L.map(m=>[m.p.name,m]))}
 const vezes=(n,um,varios)=>n+' '+(n===1?um:varios);
-const cartas=id=>{id=ide(id);return guarda('cartas'+id+hoje(id),()=>{const D=dados(id),rel=relativo(id),T=D.R.map((_,t)=>notasAte(D,rel,t)),U=T[T.length-1];if(!U)return[];const media=(f=>f.length?K.avg(f):null)([...U.values()].map(m=>m.gap).filter(v=>v!=null));
+const cartas=id=>{id=ide(id);return guarda('cartas'+id+hoje(id),()=>{const D=dados(id),rel=relativo(id),T=D.R.map((_,t)=>notasAte(D,rel,t)),U=T[T.length-1]||new Map();const zero=D.L.filter(p=>!p.runs.length).map(p=>({nome:p.name,geral:MEIO,antes:null,notas:[['ritmo','Ritmo','RIT'],['regular','Regularidade','REG'],['podios','Pódios','POD'],['evolucao','Evolução','EVO'],['duelos','Duelos','DUE'],['presenca','Presença','PRE']].map(([k,rotulo,curto])=>({id:k,rotulo,curto,v:MEIO,como:'Ainda não correu na temporada. Todo mundo começa no meio, em '+MEIO+'.'})),comoGeral:COMO_GERAL,amostra:'pouca',n:0,pos:p.rank,curva:[],exemplo:false}));if(!U.size)return zero;const media=(f=>f.length?K.avg(f):null)([...U.values()].map(m=>m.gap).filter(v=>v!=null));
   return[...U.values()].map(m=>{const p=m.p,n=m.n,ul=p.runs[n-1].r.i,ms=Math.abs((m.rit||0)*rel.volta)/1000,s=x=>sinal(x)+' s',pouca=n<4,fr=pouca?' Correu pouco: a nota ainda fica perto do meio.':'';
     const como={ritmo:m.rit==null?'Ainda sem tempos para comparar.':`A melhor volta dele fica, em média, ${ms<.01?'igual à':s(ms)+(m.rit<0?' mais rápida que a':' mais lenta que a')} do meio do grupo${m.desc?', já descontado o kart':''}. As baterias recentes pesam mais.`,
       regular:m.gap==null?'Ainda sem tempos para comparar.':`A volta média dele fica ${s(m.gap/1000)} acima da melhor volta. No grupo, a média é ${s(media/1000)}.`,
@@ -490,12 +496,12 @@ const cartas=id=>{id=ide(id);return guarda('cartas'+id+hoje(id),()=>{const D=dad
       duelos:m.due==null?'Ainda não correu contra ninguém.':`Chega na frente em ${Math.round(m.due*100)}% dos confrontos com quem está na mesma bateria.`,
       presenca:`Correu ${n} de ${vezes(D.R.length,'bateria','baterias')}.`};
     const curva=p.runs.map(u=>({corrida:u.r.id,geral:T[u.r.i].get(p.name).geral}));curva[n-1].geral=m.geral;
-    return{nome:p.name,geral:m.geral,antes:ul>0?T[ul-1].get(p.name)?.geral??null:null,notas:[['ritmo','Ritmo','RIT'],['regular','Regularidade','REG'],['podios','Pódios','POD'],['evolucao','Evolução','EVO'],['duelos','Duelos','DUE'],['presenca','Presença','PRE']].map(([k,rotulo,curto])=>({id:k,rotulo,curto,v:m.v[k],como:como[k]+(k==='presenca'||(k==='evolucao'&&m.evo==null)?'':fr)})),comoGeral:COMO_GERAL,amostra:pouca?'pouca':n<10?'media':'boa',n,pos:p.rank,curva,exemplo:id==='exemplo'}}).sort((a,b)=>b.geral-a.geral||a.pos-b.pos)})};
+    return{nome:p.name,geral:m.geral,antes:ul>0?T[ul-1].get(p.name)?.geral??null:null,notas:[['ritmo','Ritmo','RIT'],['regular','Regularidade','REG'],['podios','Pódios','POD'],['evolucao','Evolução','EVO'],['duelos','Duelos','DUE'],['presenca','Presença','PRE']].map(([k,rotulo,curto])=>({id:k,rotulo,curto,v:m.v[k],como:como[k]+(k==='presenca'||(k==='evolucao'&&m.evo==null)?'':fr)})),comoGeral:COMO_GERAL,amostra:pouca?'pouca':n<10?'media':'boa',n,pos:p.rank,curva,exemplo:id==='exemplo'}}).concat(zero).sort((a,b)=>b.geral-a.geral||a.pos-b.pos)})};
 A.cartas=id=>clone(cartas(id));A.carta=(nome,id)=>{const q=who(nome),c=cartas(id).find(x=>x.nome===q);return c?clone(c):null};
 
 // ---------- copas paralelas ----------
 const acabou=(D,id)=>id!=='teste'&&id!=='tudo'&&D.R.length>0&&(!agenda(D,id).length);
-const copas_=id=>{id=ide(id);return guarda('copas'+id+hoje(id),()=>{const D=dados(id),N=D.R.length,ag=agenda(D,id).length,fim=acabou(D,id),rel=relativo(id),fora=id==='teste'?'Dia de teste não vale troféu.':id==='tudo'?'As copas são por temporada.':!N?'A temporada ainda não começou.':'',o={};
+const copas_=id=>{id=ide(id);return guarda('copas'+id+hoje(id),()=>{const D=dados(id),N=D.R.length,ag=agenda(D,id).length,fim=acabou(D,id),rel=relativo(id),fora=id==='teste'?'A pré-temporada não vale troféu.':id==='tudo'?'As copas são por temporada.':!N?'A temporada ainda não começou.':'',o={};
   const numera=L=>L.map((l,i)=>({pos:i+1,...l})),s2=v=>K.f2(Math.abs(v)/1000)+' s';
   {const L=numera(D.L.map(p=>({nome:p.name,valor:p.runs.filter(u=>u.fast).length,b:Math.min(...p.runs.filter(u=>u.fast).map(u=>u.x.best)),k:p.rank})).filter(x=>x.valor).sort((a,b)=>b.valor-a.valor||a.b-b.b||a.k-b.k).map(x=>({nome:x.nome,valor:x.valor,texto:vezes(x.valor,'melhor volta','melhores voltas')})));
     o.volta={regra:'Quem faz a melhor volta de mais baterias. No empate, vale o melhor tempo.',minimo:'Precisa terminar a bateria classificado.',L,motivo:L.length?'':'Ainda não há melhor volta registrada.',dec:L.length>0&&L[0].valor>(L[1]?.valor||0)+ag}}
@@ -607,7 +613,7 @@ const podeBaixar=()=>!!E.dl;
 async function baixar(filename,data){if(!E.dl)throw Erro('Baixar não está disponível aqui. Segure a imagem para salvar.','sem-download');try{await E.dl.save({filename,data});return true}catch(_){return false}}
 
 // ---------- partida ----------
-E.eu=(()=>{const a=ls.ler('kart-eu2'),b=obj(ls.ler('kart-eu')).name;let c;try{c=localStorage.getItem('b-eu')}catch(_){}return txt(a||b||c,40)||null})();
+E.eu=(()=>{const a=ls.ler('kart-eu2'),b=obj(ls.ler('kart-eu')).name;let c;try{c=localStorage.getItem('b-eu')}catch(_){}return txt(a||b||c||(PUB?'':window.KART_DONO),40)||null})();
 let solta;const pronto0=new Promise(r=>solta=r),pronto=Promise.race([pronto0,new Promise(r=>setTimeout(r,2500))]).then(()=>NUCLEO);
 const cols={races:'corridas',settings:'ajustes',pessoas:'pessoas'},fresco=new Set();
 const semPlacas=d=>JSON.stringify(Object.entries(obj(d)).map(([k,v])=>{const{placas,placasLote,...r}=obj(v);return[k,r]}).filter(x=>Object.keys(x[1]).length));
@@ -615,6 +621,7 @@ function recebe(col,docs,doCache){const antes=E[col],mudou=JSON.stringify(antes)
   if(!doCache&&!fresco.has(col)){fresco.add(col);if(fresco.size===3){E.carregando=false;E.aviso='';avisa('estado');solta()}}}
 function escuta(){for(const col in cols){let t=0;const liga=()=>E.banco.ouvir(col,(d,c)=>recebe(col,d,c),e=>{if(e?.code==='unavailable'&&t++<2){setTimeout(liga,4000);return}E.aviso='Perdi a ligação com os dados salvos. Feche e abra o app.';avisa('estado');solta()});try{liga()}catch(e){E.aviso='Não consegui abrir os dados salvos.';avisa('estado');solta()}}}
 async function parte(){const cl=window.claude;
+  if(PUB){E.modo='publico';E.races=obj(PUB.races);E.settings=obj(PUB.settings);aplicaAjustes();zera(true);E.carregando=false;solta();avisa('corridas');avisa('ajustes');avisa('estado');if(!cl?.use)E.dl={async save({filename,data}){const b=data instanceof Blob?data:new Blob([data]),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=filename;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}};else Promise.resolve().then(()=>cl.use('downloads')).then(x=>{E.dl=x||null;if(x)avisa('estado')}).catch(()=>{});return}
   if(!cl?.use){E.modo='local';E.uid='local';E.banco=doAparelho();escuta();return}
   E.modo='banco';setTimeout(()=>{if(E.carregando){E.aviso='Os dados salvos ainda não responderam. O que aparece pode estar desatualizado.';avisa('estado')}},10000); // conta desde já: a própria ligação pode não responder
   const usa=n=>Promise.resolve().then(()=>cl.use(n)).catch(()=>null);
@@ -623,7 +630,7 @@ async function parte(){const cl=window.claude;
   const db=await usa('db');if(!db){E.modo='leitura';E.carregando=false;E.aviso='Entre na sua conta do Claude para ver os dados salvos.';avisa('estado');solta();return}E.banco=doBanco(db);escuta()}
 
 const kIds={'2027':()=>temReal()?'2027':'exemplo'};
-const NUCLEO={pronto,aoMudar,papel,podeOrganizar,verComo,estado:()=>({modo:E.modo,carregando:E.carregando,aviso:E.aviso}),get exemplo(){return temporada()==='exemplo'},get temporada(){return temporada()},get misto(){return temporada()==='exemplo'&&!!proximaReal()},temporadas,dados,hoje,regras:()=>clone(E.rules),futuro:FUTURO,
+const NUCLEO={pronto,publico:!!PUB,admin:typeof PUB?.admin==='string'&&PUB.admin.startsWith('https://github.com/')?PUB.admin:'',dono:window.KART_DADOS.DONO,exportar:()=>clone({races:E.races,settings:E.settings}),aoMudar,papel,podeOrganizar,verComo,estado:()=>({modo:E.modo,carregando:E.carregando,aviso:E.aviso}),get exemplo(){return temporada()==='exemplo'},get temporada(){return temporada()},get misto(){return temporada()==='exemplo'&&!!proximaReal()},temporadas,dados,hoje,regras:()=>clone(E.rules),futuro:FUTURO,
   corridas:id=>clone(corridas(id).map(r=>({...prepara(r),results:r.results}))),corridasComProblema,versao,corridaNova,validarCorrida,salvarCorrida,apagarCorrida,restaurarCorrida,lerFolha,podeLerFolha,pilotos,sugerir,renomear,separar,salvarCapacete,capacete,foto,salvarRegras,rascunho,who,tempo,
   proxima,exemploProxima:()=>proxima('exemplo'),futuras,salvarProxima,confirmados,presenca,eu,setEu,soltarPiloto,vinculos,podeParticipar,votar,votos,registrarEleito,historicoVotos,
   anuncios,validarAnuncios,salvarAnuncios,prepararImagem,contraste,limites:LIM,paraPista,podeBaixar,baixar,analises:A,

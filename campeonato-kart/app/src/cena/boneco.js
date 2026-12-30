@@ -20,7 +20,7 @@ const FS=()=>`${GLSL_KIT()}
 uniform sampler2D uMask,uAlt,uRef;uniform highp sampler2D uPal;
 uniform vec3 uL0,uC0,uL1,uC1,uL2,uC2,uCeu,uChao;uniform float uTex;
 varying vec3 vN,vP,vR;varying vec2 vUv;varying vec3 vM;varying float vC;varying vec3 vF;
-const int DE[7]=int[7](${DE_MAT.join(',')});
+const int DE[${DE_MAT.length}]=int[${DE_MAT.length}](${DE_MAT.join(',')});
 void main(){int r=int(vM.z+.5),k=int(vM.x+.5);float ao=vM.y;vec4 es=texelFetch(uPal,ivec2(0,r),0);float luz=es.w;
 vec3 N=normalize(vN),V=normalize(cameraPosition-vP);if(!gl_FrontFacing)N=-N;float nv=max(dot(N,V),0.);
 // o kit: cor, metal, aspereza e verniz saem do sombreador comum (elokit.js) pela posição de repouso da malha
@@ -29,7 +29,7 @@ vec3 cs=uTex>.5?texture2D(uMask,vUv).rgb:vec3(0.);float al=uTex>.5?texture2D(uAl
 float T=vR.y*.857-vR.z*.515,D=vR.y*.515+vR.z*.857,colo=k==0?(1.-smoothstep(.362,.372,T))*smoothstep(-.05,-.01,D)*(1.-smoothstep(.10,.16,D))*(1.-smoothstep(.13,.18,abs(vR.x)))*smoothstep(.20,.25,vR.y)*smoothstep(-.15,.1,dot(normalize(vF),V)):0.; // só do lado de cima e visto de frente: a parte de baixo da coxa fica como é
 if(k==0){float vao=max(colo,vR.y<.5?smoothstep(0.,.5,cs.g):0.);cs.g*=step(.5,vR.y);cs.b*=1.-vao;N=normalize(mix(N,normalize(vF),colo*.9));nv=max(dot(N,V),0.);ao=mix(ao,.92,colo);}
 ekLinha=es.y;ekTronco=(1.-smoothstep(.3,.42,vC))*(1.-colo);ekSem=es.z>.5;EK q=ekPinta(DE[k],vR,int(es.x+.5),cs);
-vec3 kc=q.c;float met=q.m,asp=clamp(q.r,.04,1.),ver=k==4?max(q.v,.35):k==5?.8:0.;
+vec3 kc=q.c;float met=q.m,asp=clamp(q.r,.04,1.),ver=k==4?max(q.v,.35):k==5?.8:k>6?q.v:0.;
 if(k==0){kc*=(1.-cs.b*.5)*(.74+.36*al);kc*=1.+.5*pow(1.-nv,3.);ao=mix(1.,ao,.45);}
 // luz: ambiente + frente (acende com o piloto) + duas de contra (sempre acesas: recortam a silhueta no escuro)
 float w=N.y*.5+.5;vec3 dif=mix(uChao,uCeu,w)*(.35+.65*luz)*ao;
@@ -37,14 +37,14 @@ float d0=max(dot(N,uL0),0.),d1=max(dot(N,uL1),0.),d2=max(dot(N,uL2),0.);
 // no tecido a contra-luz entra quase sem cor (a amarela manchava as partes claras do macacão); a cor dela fica para o brilho e para o capacete
 vec3 c1=k<4?mix(vec3(dot(uC1,vec3(.3,.59,.11))),uC1,.25)*.8:uC1,c2=k<4?mix(vec3(dot(uC2,vec3(.3,.59,.11))),uC2,.5):uC2;
 dif+=uC0*d0*luz*(.45+.55*ao)+c1*d1*(.35+.65*luz)+c2*d2*(.35+.65*luz);
-vec3 cor=kc*(1.-met*(k==4?.62:.75))*dif; // o metal guarda um pouco de cor própria: só com reflexo, num lugar escuro, bronze, prata e ouro viravam preto
+vec3 cor=kc*(1.-met*(k==4||k>6?.62:.75))*dif; // o metal guarda um pouco de cor própria: só com reflexo, num lugar escuro, bronze, prata e ouro viravam preto
 // brilho: luz de frente e contras
 float br=exp2(10.*(1.-asp)+1.);vec3 H0=normalize(uL0+V),H1=normalize(uL1+V),H2=normalize(uL2+V);
 float s0=pow(max(dot(N,H0),0.),br)*d0*luz,s1=pow(max(dot(N,H1),0.),br)*d1,s2=pow(max(dot(N,H2),0.),br)*d2,ke=(br+8.)*.04*(1.-asp*.9);
 vec3 f0=mix(vec3(k==0?.02:.04),kc,met);cor+=f0*ke*(uC0*s0+uC1*s1+uC2*s2)*(.4+.6*ao);
 // reflexo de estúdio no casco e na viseira
-if(k==4||k==5){vec3 n=normalize((viewMatrix*vec4(N,0.)).xyz);vec3 rf=texture2D(uRef,n.xy*.485+.5).rgb*(.25+.75*luz);float fr=.04+.96*pow(1.-nv,5.);cor+=rf*(f0*met*1.25+vec3(fr)*ver*(1.-met*.5))*(.35+.65*ao);}
-gl_FragColor=vec4(cor,1.);
+if(k==4||k==5||k>6){vec3 n=normalize((viewMatrix*vec4(N,0.)).xyz);vec3 rf=texture2D(uRef,n.xy*.485+.5).rgb*(.25+.75*luz);float fr=.04+.96*pow(1.-nv,5.);cor+=rf*(f0*met*1.25+vec3(fr)*ver*(1.-met*.5))*(.35+.65*ao);}
+gl_FragColor=vec4(cor+ekLuz,1.);
 #include <colorspace_fragment>
 }`;
 
@@ -82,9 +82,17 @@ export function bonecos(T3,n,luzes,folha,tab=tabela(T3)){const d=piloto(),g=new 
       OS[o]=e[0]*s;OS[o+1]=e[4]*s;OS[o+2]=e[8]*s;OS[o+3]=Pw[i].x-t1.x+b.x;OS[o+4]=e[1]*s;OS[o+5]=e[5]*s;OS[o+6]=e[9]*s;OS[o+7]=Pw[i].y-t1.y+dy;OS[o+8]=e[2]*s;OS[o+9]=e[6]*s;OS[o+10]=e[10]*s;OS[o+11]=Pw[i].z-t1.z+b.z}
     b.topo=Pw[3].y+dy+.3*s;b.cab=[Pw[3].x+b.x,Pw[3].y+dy+.12*s,Pw[3].z+b.z];PL[b.i*4+3]=b.luz;tOss.needsUpdate=true;tPal.needsUpdate=true}
   // kit: elo (0 a 9; null = sem elo, kit branco) e o quadro da folha de adesivos
-  function pinta(b,elo,linha=b.i){const o=b.i*4;PL[o]=elo??0;PL[o+1]=linha;PL[o+2]=elo==null?1:0;PL[o+3]=b.luz;tPal.needsUpdate=true}
+  // coroa do dono do app: malha pequena à parte (só existe na cena em que ele aparece), presa ao osso da cabeça, com o mesmo material
+  let coroa=null,vCo='';
+  function coroaDo(b,v){if(!v){if(coroa&&coroa.userData.b===b.i)coroa.visible=false;return}
+    if(vCo!==v){const c=window.ELOKIT.coroa(v),n=c.mat.length,q=new T3.InstancedBufferGeometry(),J=new Uint8Array(n*4).fill(3),W=new Uint8Array(n*4),M=new Float32Array(n*2);for(let i=0;i<n;i++){W[i*4]=255;M[i*2]=c.mat[i]-13;M[i*2+1]=1}
+      const P=(nome,a,k,norm)=>q.setAttribute(nome,new T3.BufferAttribute(a,k,!!norm));P('position',c.pos,3);P('normal',c.nor,3);P('uv',c.uv,2);P('aM',M,2);P('aJ',J,4);P('aW',W,4,true);q.setAttribute('aK',new T3.InstancedBufferAttribute(new Float32Array(1),1));q.instanceCount=1;q.setIndex(new T3.BufferAttribute(c.ind,1));
+      if(coroa){coroa.geometry.dispose();coroa.geometry=q}else{coroa=new T3.Mesh(q,mat);coroa.frustumCulled=false;coroa.name='coroa';malha.add(coroa)}vCo=v}
+    coroa.userData.b=b.i;coroa.geometry.attributes.aK.array[0]=b.i;coroa.geometry.attributes.aK.needsUpdate=true;coroa.visible=true}
+  // elo = linha da tabela de cores (kit.js: linhaDe); dono = versão da skin do dono, ou nada
+  function pinta(b,elo,linha=b.i,dono=null){coroaDo(b,dono);const o=b.i*4;PL[o]=elo??0;PL[o+1]=linha;PL[o+2]=elo==null?1:0;PL[o+3]=b.luz;tPal.needsUpdate=true}
   mat.userData.outras=[];
-  const mata=()=>{g.dispose();mat.dispose();tOss.dispose();tPal.dispose();for(const k of['uMask','uAlt','uRef']){U[k].value.userData.morta=1;U[k].value.dispose()}};
+  const mata=()=>{g.dispose();coroa?.geometry.dispose();mat.dispose();tOss.dispose();tPal.dispose();for(const k of['uMask','uAlt','uRef']){U[k].value.userData.morta=1;U[k].value.dispose()}};
   return{malha,L,escreve,pinta,mata,piv,U,tris:d.tris*n,mat}}
 
 // ───── poses: uma pose é a lista dos 16 giros locais. Descrição por osso: [rx,ry,rz] (radianos) ou {dir:[x,y,z], gira} (aponta o osso para lá, no espaço do piloto: x esquerda, y cima, z frente)

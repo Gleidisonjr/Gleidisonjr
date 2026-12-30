@@ -114,7 +114,7 @@ vec3 kP,kN;void kPele(){int r=int(aK.x+.5);ivec4 j=ivec4(aJ*3.+.5);vec4 w=aW*.03
 vec4 a=texelFetch(uOss,ivec2(j.x,r),0),b=texelFetch(uOss,ivec2(j.x+1,r),0),c=texelFetch(uOss,ivec2(j.x+2,r),0);
 if(w.x<.99){a=a*w.x+w.y*texelFetch(uOss,ivec2(j.y,r),0);b=b*w.x+w.y*texelFetch(uOss,ivec2(j.y+1,r),0);c=c*w.x+w.y*texelFetch(uOss,ivec2(j.y+2,r),0);
 if(w.z>0.){a+=w.z*texelFetch(uOss,ivec2(j.z,r),0)+w.w*texelFetch(uOss,ivec2(j.w,r),0);b+=w.z*texelFetch(uOss,ivec2(j.z+1,r),0)+w.w*texelFetch(uOss,ivec2(j.w+1,r),0);c+=w.z*texelFetch(uOss,ivec2(j.z+2,r),0)+w.w*texelFetch(uOss,ivec2(j.w+2,r),0);}}
-vec4 p=vec4(position/${QP}.,1.);if(aS.x>16.5&&aS.x<20.5)p.xyz=vec3(${gl3(HP)})+(p.xyz-vec3(${gl3(HP)}))*.95;kP=vec3(dot(a,p),dot(b,p),dot(c,p));
+vec4 p=vec4(position/${QP}.,1.);if(aS.x>16.5&&aS.x<21.5)p.xyz=vec3(${gl3(HP)})+(p.xyz-vec3(${gl3(HP)}))*.95;kP=vec3(dot(a,p),dot(b,p),dot(c,p));
 vec2 o=normal.xy/511.;vec3 n=vec3(o,1.-abs(o.x)-abs(o.y));float t=max(-n.z,0.);n.x+=n.x>=0.?-t:t;n.y+=n.y>=0.?-t:t;kN=normalize(vec3(dot(a.xyz,n),dot(b.xyz,n),dot(c.xyz,n)));}
 `;
 const troca=(s,p)=>{for(let i=0;i<p.length;i+=2)s=s.replace(p[i],p[i+1]);return s};
@@ -139,8 +139,8 @@ const kart1=(m,rel,det)=>{m.defines={...(m.defines||{}),...(rel?{REL:1}:{}),...(
 {int k=int(aS.x+.5);float ao=aS.y/255.;vUvK=uv/2048.;vP=position/${QP}.;vMt=aS.x;vEl=aK.y;vH=vec4(vP,aK.x);if(k<17){vC=texelFetch(uPal,ivec2(k*2,0),0);vec4 q=texelFetch(uPal,ivec2(k*2+1,0),0);vR=vec4(q.xyz,uDs[k]);vK=vec4(ao,q.w,k==9?1.:0.,k<3||k==4?-1.:0.);}
 else{vC=vec4(0.);vR=vec4(.5,0.,0.,0.);vK=vec4(ao,1.,0.,float(k-16));vH.xyz=(position/${QP}.-vec3(${gl3(HP)}))/${(+D.hs).toFixed(3)};}}`]);
  s.fragmentShader=troca(s.fragmentShader,['#include <common>','#include <common>\n'+DEFF,'#include <map_fragment>',`vec3 kc=vC.rgb;float kM=vC.a,kR=vR.x,kV=vR.y,kB=.5;bool cap=vK.w>.5;int kMt=int(vMt+.5);vec3 kS=vec3(0.);if(vK.z>.5)kS=texture2D(uMask,vUvK).rgb;
-if(kMt!=2&&kMt!=3&&kMt!=6&&kMt!=7&&kMt!=8&&kMt!=13&&kMt!=14&&kMt!=19){EK k=ekPinta(kMt,vP,int(vEl+.5),kS);kc=k.c;kM=k.m;kR=k.r;kV=k.v;}
-if(cap){kE=${capG.toFixed(4)};if(vK.w>2.5){kc=vec3(.012,.012,.013);kM=0.;kR=.7;kV=0.;}}
+if(kMt!=2&&kMt!=3&&kMt!=6&&kMt!=7&&kMt!=8&&kMt!=13&&kMt!=14&&kMt!=19){EK k=ekPinta(kMt,vP,int(vEl+.5),kS);kc=k.c;kM=k.m;kR=k.r;kV=k.v;totalEmissiveRadiance+=ekLuz;}
+if(cap){kE=${capG.toFixed(4)};if(vK.w>2.5&&vK.w<3.5){kc=vec3(.012,.012,.013);kM=0.;kR=.7;kV=0.;}}
 else{
 #ifdef DETA
 vec4 kD=textureGrad(uDet,vec3(vUvK*vK.y,floor(vR.z+.5)),dFdx(vUvK*vK.y),dFdy(vUvK*vK.y));kB=kD.b;
@@ -205,8 +205,13 @@ const lote=(g,m,nome,ro)=>{const s=new T3.InstancedMesh(g,m,MAXK);s.instanceMatr
  // passes com material próprio (mapa de altura do módulo de luz) não conhecem os ossos: o lote não entra neles
  let n=0;s.onBeforeRender=(r,c,k,ge,mt)=>{n=s.count;if(mt!==s.material)s.count=0};s.onAfterRender=()=>{s.count=n};S.add(s);return s};
 const M0=mats(Q()),mL0=lote(G.l1,M0.perto,'kart_0'),mL1=lote(G.l1,M0.perto,'kart_1'),mLM=lote(G.lm,M0.longe,'kart_2'),mL2=lote(G.l2,M0.longe,'kart_longe'),mCab=lote(G.l1,M0.perto,'kart_cabine'),mAd=lote(G.d0,M0.ad,'kart_adesivos',1.5),mF1=lote(G.fan,mFundo,'kart_fantasma_fundo',2),mF2=lote(G.fan,mFan,'kart_fantasma',3);
+// coroa do dono do app: uma malha pequena, com o material dos karts, presa ao osso da cabeça; só desenha quando ele está na tela e perto (+1 chamada)
+const geoCo=v=>{const c=EK.coroa(v),n=c.mat.length,cab=D.ossos.indexOf('cabeca'),d={p:new Int16Array(n*4),n:new Int16Array(n*2),u:new Int16Array(n*2),s:new Uint8Array(n*4),j:new Uint8Array(n*4),w:new Uint8Array(n*4),i:c.ind};
+ for(let i=0;i<n;i++){for(let k=0;k<3;k++)d.p[i*4+k]=Math.round(c.pos[i*3+k]*QP);let x=c.nor[i*3],y=c.nor[i*3+1];const z=c.nor[i*3+2],l=Math.abs(x)+Math.abs(y)+Math.abs(z)||1;x/=l;y/=l;if(z<0){const q=(1-Math.abs(y))*(x>=0?1:-1);y=(1-Math.abs(x))*(y>=0?1:-1);x=q}d.n[i*2]=Math.round(x*511);d.n[i*2+1]=Math.round(y*511);d.s[i*4]=c.mat[i];d.s[i*4+1]=255;d.j[i*4]=cab;d.w[i*4]=32}return vista(geo(d))};
+// quem é o dono e a versão da skin: o app manda em kart:dados (PK.dono, PK.skindono); aberta sozinha, vale o elokit e a versão b
+const nomeDono=()=>PK.dono||EK.DONO,verDono=()=>/^[abc]$/.test(PK.skindono||'')?PK.skindono:'b';let verCo=verDono();const mCo=lote(geoCo(verCo),M0.perto,'kart_coroa');
 // adesivos em 1.5: depois da mancha de contato (1), que senão pinta por cima da chapa vazada
-const LOTES=[mL0,mL1,mLM,mL2,mCab,mAd,mF1,mF2],DE=[mL0,mL1,mLM,mL2];mF1.receiveShadow=mF2.receiveShadow=false;
+const LOTES=[mL0,mL1,mLM,mL2,mCab,mAd,mF1,mF2,mCo],DE=[mL0,mL1,mLM,mL2];mF1.receiveShadow=mF2.receiveShadow=false;
 
 // ---------- adesivos e nomes: um atlas cada ----------
 const FA='"Saira Condensed","Arial Narrow",Arial,sans-serif';
@@ -228,7 +233,7 @@ const adManda=(i,s,cf)=>{const c=adC||(adC=document.createElement('canvas'));if(
  let o=c;for(let l=0;l<adNv;l++){const w=Math.max(1,adW>>l),h=Math.max(1,adH>>l);if(l){const m=adM[l]||(adM[l]=document.createElement('canvas'));if(m.width!==w||m.height!==h){m.width=w;m.height=h}const y=m.getContext('2d');y.clearRect(0,0,w,h);y.imageSmoothingQuality='high';y.drawImage(o,0,0,w,h);o=m}
   GL.texSubImage3D(GL.TEXTURE_2D_ARRAY,l,0,0,i,w,h,1,GL.RGBA,GL.UNSIGNED_BYTE,o)}
  GL.pixelStorei(GL.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);PK.R.state.unbindTexture()};
-const adChave=(s,cf)=>s.fan?'f':[s.nome,s.nv,s.elo,cf.ch].join('|');
+const adChave=(s,cf)=>s.fan?'f':[s.nome,s.nv,s.elo,s.dono,cf.ch].join('|');
 // uma fatia: no máximo ~5 ms de pintura e envio por vez; o resto fica para a próxima folga
 const adPasso=()=>{adT=0;if(GL.isContextLost())return;const t0=performance.now(),cf=cfg();while(adFila.length){const i=adFila.shift(),k=PK.ks[i],s=k&&k.g.userData.K;if(s&&i<adN){adManda(i,s,cf);adCh[i]=adChave(s,cf)}if(performance.now()-t0>5)break}
  if(adFila.length)adT=setTimeout(adPasso,0);else{if(adC){adC.width=adC.height=0;adC=null}for(const m of adM)if(m)m.width=m.height=0;adM.length=0;agenda()}};
@@ -263,19 +268,21 @@ const blobT=PK.tex(cvs(128,192,(x,w,h)=>{x.filter='blur(11px)';x.fillStyle='rgba
 // K.ce = cor própria do piloto (etiqueta, igual à torre e ao mapa: distingue dois do mesmo elo); K.a e K.b = cores do kit do elo
 // l = nome (visible, scale, position e userData.s valem como no sprite antigo), h = capacete, blob = sombra falsa (só o fantasma desenha), K = estado
 const NOMEW=new Map();
-function kart(nome,num,fan,elo=3){elo=elo9(elo);const{base:a,segunda:b}=EK.elos[elo].cores,g=new T3.Group(),h=new T3.Object3D(),l=new T3.Object3D();
+function kart(nome,num,fan,elo=3){elo=elo9(elo);const dono=!fan&&nome===nomeDono()?verDono():null,kit=dono?EK.dono(dono):EK.elos[elo],{base:a,segunda:b}=kit.cores,g=new T3.Group(),h=new T3.Object3D(),l=new T3.Object3D();
  let sh;if(fan){sh=new T3.Mesh(gBlob,mBlob.clone());sh.renderOrder=1}else sh=new T3.Object3D();sh.position.y=.022;l.position.y=1.95;l.scale.set(.1,.0266,1);l.userData.s=[.1,.0266];g.add(sh,l,h);
  for(const o of[sh,l,h]){o.updateMatrix();o.matrixAutoUpdate=false}
- const st={nome,num,elo,a,b,ce:PK.cor(nome)[0],fan:!!fan,lod:-1,forca:-1,px:0,d2:0,vis:true,fria:true,ang:0,angF:0,sa:NaN,ax:0,ay:0,st:0,thr:0,brk:0,bump:0,v:0,i:0,nv:num,et:0,ea:0,wA:60,wB:30,ex:0,ey:0,hy:0,J:jeito(nome)};
+ const st={nome,num,elo,dono,lin:kit.i,a,b,ce:PK.cor(nome)[0],fan:!!fan,lod:-1,forca:-1,px:0,d2:0,vis:true,fria:true,ang:0,angF:0,sa:NaN,ax:0,ay:0,st:0,thr:0,brk:0,bump:0,v:0,i:0,nv:num,et:0,ea:0,wA:60,wB:30,ex:0,ey:0,hy:0,J:jeito(nome)};
  Object.assign(g.userData,{fantasma:!!fan,h,l,fw:null,blob:sh,anim,K:st,sombra:fan?null:G.som});S.add(g);return g}
 function anim(){} // o laço dos karts é um só (HOOK.frame abaixo); fica pela interface
-const monta=()=>{let fan=0;PK.ks.forEach((k,i)=>{const s=k.g.userData.K;if(!s||i>=MAXK)return;s.i=i;s.fria=true;s.nv=s.num;if(s.fan){fan=1;uF.cor.value.set(s.a).lerp(new T3.Color('#ffffff'),.12)}
+const monta=()=>{let fan=0;vesteDono();PK.ks.forEach((k,i)=>{const s=k.g.userData.K;if(!s||i>=MAXK)return;s.i=i;s.fria=true;s.nv=s.num;if(s.fan){fan=1;uF.cor.value.set(s.a).lerp(new T3.Color('#ffffff'),.12)}
   etq(i,s)});
  tNo.needsUpdate=true;atlasAd()};
 PK.HOOK.setup.push(monta);
-const refaz=()=>{if(PK.ks.length&&PK.ks[0].g.userData.K){rotula();atlasAd()}};
+// a versão da skin pode mudar com os karts já na pista
+const vesteDono=()=>{const v=verDono();if(v!==verCo){verCo=v;mCo.geometry.dispose();mCo.geometry=geoCo(v)}for(const k of PK.ks){const s=k.g.userData.K;if(!s||s.fan)continue;s.dono=s.nome===nomeDono()?v:null;const c=s.dono?EK.dono(v):EK.elos[s.elo];s.lin=c.i;s.a=c.cores.base;s.b=c.cores.segunda}};
+const refaz=()=>{if(PK.ks.length&&PK.ks[0].g.userData.K){vesteDono();rotula();atlasAd()}};
 if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load(`800 40px ${FA}`),document.fonts.load('italic 800 30px "h6ec"')]).then(()=>{adCh.length=0;refaz();agenda()},()=>{});PK.HOOK.dados&&PK.HOOK.dados.push(refaz);PK.HOOK.opcao&&PK.HOOK.opcao.push(c=>{if(c==='placa')refaz()});
-const veste=()=>{const q=Q(),M=mats(q);veste1(tMask);veste1(tAlt);mL0.material=mL1.material=mCab.material=M.perto;mLM.material=mL2.material=M.longe;mAd.material=M.ad;if(q>1)quer0()};
+const veste=()=>{const q=Q(),M=mats(q);veste1(tMask);veste1(tAlt);mL0.material=mL1.material=mCab.material=mCo.material=M.perto;mLM.material=mL2.material=M.longe;mAd.material=M.ad;if(q>1)quer0()};
 PK.qual&&PK.qual.aoMudar.push(()=>{if(PK.ks.length&&PK.ks[0].g.userData.K)atlasAd();veste();for(const k of PK.ks)if(k.g.userData.K)k.g.userData.K.lod=-1});
 
 // ---------- nível de detalhe (tamanho na tela, com teto por qualidade e folga para não piscar) ----------
@@ -377,7 +384,7 @@ function etiquetas(ks,n){const modo=PK.mode,seq=PK.seq||'corrida';if(modo==='pis
 
 // ---------- câmera Cabine: olho do piloto (desligue com PK.kartOlho=false) ----------
 PK.kartOlho=PK.kartOlho??{y:1.005,tras:.36,baixa:.07};
-const poe=(l,k,s)=>{const i=l.count++,e=k.g.matrixWorld.elements,a=l.instanceMatrix.array,o=i*16;for(let c=0;c<12;c++)a[o+c]=e[c]*KS;a[o+12]=e[12];a[o+13]=e[13];a[o+14]=e[14];a[o+15]=1;const k4=l.geometry.attributes.aK.array;k4[i*4]=s.i;k4[i*4+1]=s.elo};
+const poe=(l,k,s)=>{const i=l.count++,e=k.g.matrixWorld.elements,a=l.instanceMatrix.array,o=i*16;for(let c=0;c<12;c++)a[o+c]=e[c]*KS;a[o+12]=e[12];a[o+13]=e[13];a[o+14]=e[14];a[o+15]=1;const k4=l.geometry.attributes.aK.array;k4[i*4]=s.i;k4[i*4+1]=s.lin};
 PK.HOOK.frame.push(dt=>{const ks=PK.ks,n=Math.min(MAXK,ks.length);if(!n||!ks[0].g.userData.K)return;const cabine=PK.cam==='cabine';let cab=null;
  if(cabine){const f=PK.foc;cab=ks[0];for(let i=0;i<n;i++)if(ks[i].n===f){cab=ks[i];break}const O=PK.kartOlho,q=cab.g.userData.q;if(O&&q){const C=PK.C;C.position.y+=O.y-1.1;C.position.x-=Math.sin(q.a)*(O.tras-.05);C.position.z-=Math.cos(q.a)*(O.tras-.05);C.rotateX(-(O.baixa||0));C.updateMatrixWorld()}}
  relogio+=dt;for(let i=0;i<n;i++){const g=ks[i].g;g.rotation.z=0;g.updateMatrix();g.matrixWorld.copy(g.matrix)} // a inclinação é do chassi, com as rodas no chão
@@ -388,7 +395,7 @@ PK.HOOK.frame.push(dt=>{const ks=PK.ks,n=Math.min(MAXK,ks.length);if(!n||!ks[0].
   if(s.fan){uF.t.value=relogio;const ge=s.lod===0?G.fan0:s.lod===1?G.fan:G.fanm;if(mF1.geometry!==ge)mF1.geometry=mF2.geometry=ge;poe(mF1,k,s);poe(mF2,k,s)}
   else if(k===cab){const ge=s.lod===0?G.cab0:cab1();if(mCab.geometry!==ge)mCab.geometry=ge;poe(mCab,k,s)}
   else poe(DE[s.lod],k,s);
-  if(!s.fan&&s.lod<3&&s.px>lim)poe(mAd,k,s)}
+  if(!s.fan&&s.lod<3&&s.px>lim)poe(mAd,k,s);if(s.dono&&k!==cab&&s.px>18)poe(mCo,k,s)}
  if(mexeu)tOss.needsUpdate=true;gNo.instanceCount=no;nomes.visible=no>0;if(no){aL.needsUpdate=true;aT.needsUpdate=true}
  for(let i=0;i<LOTES.length;i++){const l=LOTES[i];l.visible=l.count>0;if(l.visible){l.instanceMatrix.needsUpdate=true;l.geometry.attributes.aK.needsUpdate=true}}});
 

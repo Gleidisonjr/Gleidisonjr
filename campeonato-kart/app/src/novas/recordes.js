@@ -5,7 +5,7 @@ import{comSelo,cedo,tarja,curto}from'./pecas.js';
 
 const MS={};
 const f3=ms=>(ms/1000).toFixed(3).replace('.',',');
-const tnome=x=>x.tnome||(x.temporada==='exemplo'?'2027, exemplo':x.temporada==='teste'?'teste de setembro':x.temporada);
+const tnome=x=>x.tnome||(x.temporada==='exemplo'?'2027, exemplo':x.temporada==='teste'?'pré-temporada 2026':x.temporada);
 // escada: o tempo do recorde ao longo das datas; cada degrau é uma quebra
 function escada(ev,fim){const W=mede()-32,H=178,L=6,R=96,T=30,B=24,t=d=>data(d).t,t0=t(ev[0].data),t1=Math.max(t(fim),t0+864e5),lo=ev[ev.length-1].tempo,hi=ev[0].tempo,am=hi-lo||1;
   const X=d=>L+(t(d)-t0)/(t1-t0)*(W-L-R),Y=v=>T+(hi-v)/am*(H-T-B);let xs=ev.map(x=>X(x.data));xs=xs.map((x,i)=>i&&x-xs[i-1]<10?(xs[i]=xs[i-1]+10):x);

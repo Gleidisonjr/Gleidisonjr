@@ -6,6 +6,7 @@
 // Sem WebGL (ou com o contexto perdido) as duas ficam na imagem 2D, que mostra a mesma coisa.
 import{registra,acao,encaixa,nave,S,e,ic,temIc,selo,calmo,aviso,capa,cores,tm,opcao,setOpcao,proposta,abreProposta,botaoAjuda}from'../base.js';
 import{garagemDe}from'./dados.js';
+import{SKINS,skinDono,skinDe}from'./dono.js';
 import{carrega3,palco,livre,limpo,folga,aquece,temGL}from'./tres.js';
 import{cenaGaragem,TEMAS_G}from'./garagem3d.js';
 import{prepara,como,piloto as malhaPiloto,kart as malhaKart}from'./malha.js';
@@ -14,7 +15,7 @@ import{g2,fotoG2}from'./garagem2d.js';
 const temaDe=()=>{let v='box';try{v=opcao('garagem','box')}catch(_){}return TEMAS_G.some(t=>t[0]===v)?v:'box'};
 const FOCOS=[['tudo','Tudo'],['piloto','Piloto'],['kart','Kart'],['capacete','Capacete']];
 const cabe=(nome,larg,max,min=22)=>`font-size:clamp(${min}px,calc(${larg} / ${(Math.max(4,nome.length)*.46).toFixed(2)}),${max}px)`;
-const para3=G=>({nome:G.nome,kart:G.kart?G.kart.kart:null,elo:G.elo});
+const para3=G=>({nome:G.nome,kart:G.kart?G.kart.kart:null,elo:G.elo,dono:skinDe(G.nome)});
 
 // sobe a cena 3D num canvas, em passos curtos: carrega o three e as malhas, decodifica fora da linha principal, manda as texturas uma por quadro e compila antes do primeiro desenho.
 // vivo() = a tela ainda quer a cena? Devolve {P, cena, cv} ou null (desistiu). Lança erro se não houver WebGL.
@@ -70,11 +71,14 @@ const ficha=G=>{const f=[];
 const EXS='<i class="ex" title="Temporada de exemplo: dados simulados">exemplo</i>';
 const cabeca=G=>`<span class="ce-gk"><span>Garagem</span>${G.exemplo?EXS:''}</span><b class="T N" style="font-size:clamp(19px,calc((100cqw - 78px) / ${(Math.max(4,G.nome.length)*.46).toFixed(2)}),44px)"><span>${e(G.nome)}</span></b>`;
 const escolheTema=()=>proposta('garagem',TEMAS_G,{nome:'Cenário',atual:temaDe(),acao:'ce-gtema'});
+// skin exclusiva do dono do app: só o organizador vê o seletor, e só na garagem do próprio dono
+const escolheSkin=()=>'';
+const escolhas=G=>escolheSkin(G)+escolheTema();
 function html(G,foco){const L=S.D.L||[],tema=temaDe();
   return`<div class="ce-gar t-${tema}" data-f="${foco}" role="dialog" aria-label="Garagem de ${e(G.nome)}" style="--ca:${G.cor[0]};--cb:${G.cor[1]}">
   <div class="ce-gpa"><div class="ce-g2w">${g2(G,true)}</div><canvas class="ce-gcv" aria-hidden="true"></canvas></div><i class="ce-gg"></i>
   <header class="ce-gt"><div class="ce-gti">${cabeca(G)}</div>${botaoAjuda('garagem')}<button class="ib ce-x" data-a="fecha" aria-label="Fechar">${ic('x')}</button>
-    <div class="ce-op">${escolheTema()}</div></header>
+    <div class="ce-op">${escolhas(G)}</div></header>
   <div class="ce-gz"><button data-a="ce-gzoom" data-v="1" aria-label="Aproximar">${ic('mais')}</button><button data-a="ce-gzoom" data-v="-1" aria-label="Afastar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
   <div class="ce-gb"><div class="ce-gf" role="group" aria-label="O que mostrar">${FOCOS.map(f=>`<button data-a="ce-gfoco" data-v="${f[0]}" aria-pressed="${f[0]===foco}">${f[1]}</button>`).join('')}</div>
     <dl class="ce-gd">${ficha(G)}</dl>
@@ -105,11 +109,13 @@ function dirige(el,nome,ini){const raiz=el.querySelector('.ce-gar'),pal=raiz.que
   st.foca=f=>{if(!FOCOS.some(q=>q[0]===f))return;foco=f;raiz.dataset.f=f;raiz.querySelectorAll('[data-a=ce-gfoco]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===f));cena?.foco(f,calm)};
   st.zoom=d=>cena?.zoom(d>0?.8:1.25);
   // troca de piloto sem refazer a cena: só a pintura muda
-  st.troca=n=>{const g=garagemDe(n);if(!g||g.nome===G.nome)return;G=g;raiz.style.setProperty('--ca',G.cor[0]);raiz.style.setProperty('--cb',G.cor[1]);raiz.setAttribute('aria-label','Garagem de '+G.nome);raiz.querySelector('.ce-gti').innerHTML=cabeca(G);raiz.querySelector('.ce-gd').innerHTML=ficha(G);raiz.querySelector('.ce-g2w').innerHTML=g2(G,true);
+  st.troca=n=>{const g=garagemDe(n);if(!g||g.nome===G.nome)return;G=g;raiz.style.setProperty('--ca',G.cor[0]);raiz.style.setProperty('--cb',G.cor[1]);raiz.setAttribute('aria-label','Garagem de '+G.nome);raiz.querySelector('.ce-gti').innerHTML=cabeca(G);raiz.querySelector('.ce-gd').innerHTML=ficha(G);raiz.querySelector('.ce-g2w').innerHTML=g2(G,true);raiz.querySelector('.ce-op').innerHTML=escolhas(G);
     raiz.querySelector('.ce-gbt [data-ir]').dataset.ir='piloto:'+G.nome;raiz.querySelectorAll('[data-a=ce-gpil]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===G.nome));
     if(cena)try{cena.pinta(para3(G));if(foco!=='tudo')st.foca('tudo')}catch(er){console.error(er);cai2d()}faixa(true)};
-  st.tema=v=>{if(!TEMAS_G.some(t=>t[0]===v))return;setOpcao('garagem',v);TEMAS_G.forEach(t=>raiz.classList.toggle('t-'+t[0],t[0]===v));if(raiz.querySelector('.ce-op .prp.ab'))abreProposta('garagem');raiz.querySelector('.ce-op').innerHTML=escolheTema();
+  st.tema=v=>{if(!TEMAS_G.some(t=>t[0]===v))return;setOpcao('garagem',v);TEMAS_G.forEach(t=>raiz.classList.toggle('t-'+t[0],t[0]===v));if(raiz.querySelector('.ce-op .prp.ab'))abreProposta('garagem');raiz.querySelector('.ce-op').innerHTML=escolhas(G);
     if(modo==='3d'&&P){const ant=P;P=null;cena=null;try{ant.mata()}catch(_){}abre3()}};
+  // troca a skin do dono sem refazer a cena: só a pintura e a coroa mudam
+  st.skin=v=>{if(!SKINS.some(s=>s[0]===v)||!skinDe(G.nome))return;setOpcao('skindono',v);if(raiz.querySelector('.ce-op .prp[data-k=skindono].ab'))abreProposta('skindono');raiz.querySelector('.ce-op').innerHTML=escolhas(G);raiz.querySelector('.ce-g2w').innerHTML=g2(G,true);if(cena)try{cena.pinta(para3(G))}catch(er){console.error(er);cai2d()}faixa(true)};
   st.foto=()=>foto(st);
   st.mata=()=>{if(morto)return;morto=true;subindo++;clearTimeout(t2);ro?.disconnect();try{P?.mata()}catch(_){}P=null;cena=null;cheias.delete(raiz);if(window.__cena===st)window.__cena=null};
   return st}
@@ -132,6 +138,7 @@ acao('ce-gfoco',(v,b)=>cheias.get(b.closest('.ce-gar'))?.foca(v));
 acao('ce-gzoom',(v,b)=>cheias.get(b.closest('.ce-gar'))?.zoom(+v));
 acao('ce-gpil',(v,b)=>cheias.get(b.closest('.ce-gar'))?.troca(v));
 acao('ce-gtema',(v,b)=>cheias.get(b.closest('.ce-gar'))?.tema(v));
+acao('ce-gskin',(v,b)=>cheias.get(b.closest('.ce-gar'))?.skin(v));
 acao('ce-gfoto',async(_,b)=>{const st=cheias.get(b.closest('.ce-gar'));if(!st)return;b.disabled=true;try{const c=await st.foto();nave.card(c,`garagem-${st.G.nome.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'piloto'}.jpg`)}catch(er){console.error(er);aviso('Não consegui montar a imagem agora.',1)}b.disabled=false});
 
 // sem nome: a de quem disse "Eu sou"; ninguém escolhido: a do líder, com a fila de pilotos embaixo para trocar

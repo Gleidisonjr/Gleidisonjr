@@ -397,13 +397,13 @@ async function dados(p){const av=[],nt=[];if(!p||typeof p!=='object')return{ok:f
  try{
   if(p.area===null)semArea();if(p.area&&typeof p.area==='object'){arT=performance.now();for(const c of'trbl'){const v=num(p.area[c]);if(v!=null)document.documentElement.style.setProperty('--a'+c,cl(v,0,120)+'px')}}
   if('ranking'in p||'campeonato'in p){const q=p.ranking;CAMP=tel(p.campeonato,30)||tel(q&&q.titulo,30)}
-  if('eu'in p)EU=tel(p.eu,24)||null;if(/^[abc]$/.test(p.hud||''))setOpcao('hud',p.hud,true);
+  if('eu'in p)EU=tel(p.eu,24)||null;if(/^[abc]$/.test(p.hud||''))setOpcao('hud',p.hud,true);if(/^[abc]$/.test(p.skindono||''))window.PK.skindono=p.skindono;if(typeof p.dono==='string'&&p.dono)window.PK.dono=tel(p.dono,24); // skin exclusiva do dono do app (m_kart.js)
   if('anuncios'in p){const L=(Array.isArray(p.anuncios)?p.anuncios:[]).slice(0,16).map(a=>a&&typeof a==='object'&&{id:tel(a.id,40)||undefined,texto:tel(a.texto,40),sub:tel(a.sub,40)||undefined,cor:corOk(a.cor),fundo:corOk(a.fundo),img:imgOk(a.img),cota:COTAS.includes(a.cota)?a.cota:'prata'}).filter(a=>a&&(a.texto||a.img));PATRO=L.length?L.map((a,i)=>[a,i]).sort((x,y)=>COTAS.indexOf(x[0].cota)-COTAS.indexOf(y[0].cota)||x[1]-y[1]).map(x=>x[0]):null}
   const mE='elos'in p,mB='baterias'in p,ch=JSON.stringify([mE?p.elos:0,mB?p.baterias:0]);
   if((mE||mB)&&ch!==chave){chave=ch;const era=mode,id0=HEAT[heat][3].id;
    if('elos'in p){const e=p.elos;ELOS=null;if(e&&typeof e==='object'){ELOS={};for(const n of Object.keys(e)){const v=num(e[n]),k=tel(n,24);if(v!=null&&k&&k!=='__proto__')ELOS[k]=cl(Math.round(v),0,9)}}}
    if(mB){recusadas=[];const L=[],ids=new Set();if(Array.isArray(p.baterias))p.baterias.slice(0,80).forEach((b,i)=>{try{const h=leBateria(b,i,nt);while(ids.has(h[3].id))h[3].id+='+';ids.add(h[3].id);L.push(h)}catch(e){av.push(e.message);recusadas.push({id:tel(b&&b.id,80),titulo:tel(b&&b.titulo,40),motivo:e.message})}});
-    const nada=!L.length&&Array.isArray(p.baterias)&&p.baterias.length>0;if(nada)av.push(EMB?'nenhuma bateria serviu: pista livre':'mostrando as baterias de teste');poeBaterias(L.length?L:nada&&EMB?[VAZIA()]:TESTE);DIN.limpa();PREP++;pe.hidden=true}
+    const nada=!L.length&&Array.isArray(p.baterias)&&(EMB||p.baterias.length>0);if(nada&&p.baterias.length)av.push(EMB?'nenhuma bateria serviu: pista livre':'mostrando as baterias de teste');poeBaterias(L.length?L:nada&&EMB?[VAZIA()]:TESTE);DIN.limpa();PREP++;pe.hidden=true}
    if(HEAT[0][3].teste){A='Mauro';B='Juca'}else{if(!NAMES.includes(A))A=NAMES[0]||'';if(!NAMES.includes(B)||B===A)B=NAMES.find(n=>n!==A)||''}
    const j=HEAT.findIndex(h=>h[3].id===id0);heat=Math.max(0,j);if(era==='replay'){mode='pista';cam='livre';RIT=1;rate=1;setup();if(j>=0&&!(p.abrir&&p.abrir.bateria!=null))troca('replay',j)}else{if(era==='fantasma'&&NAMES.length<2)mode='pista';setup()}esquenta()}
   if('ranking'in p&&window.PK.placas){const q=p.ranking,L=q&&Array.isArray(q.linhas)?q.linhas.slice(0,40).map((l,i)=>({pos:num(l&&l.pos)??i+1,nome:tel(l&&l.nome,24),pts:num(l&&l.pts)??0})).filter(l=>l.nome):[];

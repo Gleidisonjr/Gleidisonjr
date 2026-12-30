@@ -12,7 +12,7 @@ export const OSSOS=['bacia','coluna','peito','cabeca','bracoE','antE','maoE','br
 export const PAI=[-1,0,1,2,2,4,5,2,7,8,0,10,11,0,13,14];
 export const NB=OSSOS.length;
 const DE={7:1,8:2,9:3,10:4,11:5,12:6,13:7,14:8,15:9,16:12,17:15}; // osso da pista → osso daqui (o 0, chassi, é repartido)
-export const DE_MAT=[9,10,11,12,17,18,19]; // o caminho de volta (é o número que o sombreador do kit espera)
+export const DE_MAT=[9,10,11,12,17,18,19,20,21]; // o caminho de volta (é o número que o sombreador do kit espera); 7 e 8 daqui = metal e pedras da coroa do dono
 const MAT={9:0,10:1,11:2,12:3,17:4,18:5,19:6}; // material da pista → 0 macacão, 1 luva, 2 bota, 3 gola, 4 casco, 5 viseira, 6 forro e borrachas
 // materiais do kart na malha da pista: 0 carenagem (cor do piloto), 1 detalhe (segunda cor), 2 plástico granulado, 3 banco e volante, 4 e 5 metal, 6 pneu, 7 alumínio do motor, 8 metal escuro, 13 eixo e disco, 14 preto
 const KART=[0,1,2,3,4,5,6,7,8,13,14];

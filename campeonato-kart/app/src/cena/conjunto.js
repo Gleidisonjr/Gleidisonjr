@@ -3,7 +3,7 @@
 import{bonecos}from'./boneco.js';
 import{kart,adesivos}from'./malha.js';
 import{telaTex}from'./tres.js';
-import{GLSL_KIT,tabela,folhas}from'./kit.js';
+import{GLSL_KIT,tabela,folhas,linhaDe}from'./kit.js';
 
 const AM='#ffd500',FE='italic 900 ',FF='px "b-ec","Arial Narrow",sans-serif';
 // onde cada um fica (m): o kart de frente para a direita de quem olha, o piloto de pé à esquerda, meio passo atrás
@@ -30,7 +30,7 @@ if(k==0||k==1||k==4||k==5){kc=q.c;met=q.m;asp=clamp(q.r,.06,1.);ver=q.v;}
 vec3 N=normalize(vN),V=normalize(cameraPosition-vP);if(!gl_FrontFacing)N=-N;float nv=max(dot(N,V),0.);
 vec3 tp=texture2D(uPneu,vUv).rgb;if(k==6)kc=tp;
 vec3 f0=mix(vec3(.04),kc,met);vec3 cor=kc*(1.-met*.7)*difusa(N,ao)+f0*brilho(N,V,asp,ao);
-float fr=.04+.96*pow(1.-nv,5.);cor+=espelho(N,V,viewMatrix)*(f0*met*1.15+vec3(fr)*ver*(1.-met*.6))*(.3+.7*ao);
+float fr=.04+.96*pow(1.-nv,5.);cor+=espelho(N,V,viewMatrix)*(f0*met*1.15+vec3(fr)*ver*(1.-met*.6))*(.3+.7*ao)+ekLuz;
 gl_FragColor=vec4(cor,1.);
 #include <colorspace_fragment>
 }`;
@@ -59,7 +59,7 @@ export function conjunto(T3,LZ,kits=1){const UL=luzes(T3,LZ),grupo=new T3.Group(
   if(da){const ga=new T3.BufferGeometry();A(ga,'position',da.pos,3);A(ga,'normal',da.nor,3);A(ga,'uv',da.uv,2);ga.setIndex(new T3.BufferAttribute(da.ind,1));
     mAde=new T3.Mesh(ga,new T3.ShaderMaterial({uniforms:{...UL,...uK,uLinha},vertexShader:VA,fragmentShader:FA,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));mAde.renderOrder=2;mAde.name='adesivos';gK.add(mAde)}
   const vagas=[];let atual=-1;
-  const usa=i=>{const v=vagas[i];if(!v||i===atual)return;atual=i;B.pinta(b,v.elo,i);uElo.value.set(v.elo??0,v.elo==null?1:0);uLinha.value=i};
-  // prepara o kit na vaga i (desenha a folha de adesivos) sem mostrar; usa(i) mostra. d = {nome, kart, elo, liso}. Devolve uma promessa se ainda falta chegar a imagem de um patrocinador
+  const usa=i=>{const v=vagas[i];if(!v||i===atual)return;atual=i;const l=linhaDe(v);B.pinta(b,l,i,v.dono);uElo.value.set(l??0,l==null?1:0);uLinha.value=i};
+  // prepara o kit na vaga i (desenha a folha de adesivos) sem mostrar; usa(i) mostra. d = {nome, kart, elo, dono (versão da skin do dono), liso}. Devolve uma promessa se ainda falta chegar a imagem de um patrocinador
   const prepara=(i,d)=>{vagas[i]=d;if(i===atual)atual=-1;return F.pinta(i,d)};
   return{grupo,UL,B,b,gK,mKart,mAde,da,usa,prepara,veste:d=>{const p=prepara(0,d);usa(0);return p},texturas:[F.t,tab,tPneu,LZ.ref].filter(Boolean)}}

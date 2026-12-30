@@ -3,7 +3,7 @@
 // Pista nova (rodada 6), tudo opcional: o app manda em kart:dados também `eu` (quem está no aparelho) e `hud` (a versão de painel guardada); a pista pode mandar
 // kart:progresso {p,texto} (etapa da carga em palavras), kart:abrir {rota} (fecha a pista e abre a rota no app) e kart:opcao {chave,valor} (o app guarda em pista.<chave>).
 // A pista antiga não manda nem lê nada disso e segue igual.
-import{S,ic,calmo,opcao,setOpcao,nave,REG}from'./base.js';
+import{S,ic,calmo,opcao,setOpcao,nave,REG}from'./base.js';import{DONO,skinDono}from'./cena/dono.js'; // skin exclusiva do dono: só ele a veste na pista
 // rotas que a pista pode pedir para abrir: as telas base e o que estiver registrado (nunca a própria pista)
 const ABRIVEL=new Set(['inicio','ranking','etapas','etapa','resumo','piloto','conquistas','conquista','ganhas','card','elos','carreira','numeros','regras']);
 const rotaOk=r=>{if(typeof r!=='string'||r.length>80||!/^[a-z]+(:[^\s<>"'`]*)?$/i.test(r))return false;const t=r.split(':')[0];return t!=='pista'&&(ABRIVEL.has(t)||!!REG.r[t])};
@@ -15,7 +15,7 @@ export function abrePista(id,fecha){const el=document.createElement('div'),N=S.N
   if(!temGL()){el.classList.add('sgl');capa.querySelector('.tx').innerHTML=`<b class="T">Pista 3D</b><p role="alert">Este aparelho não conseguiu abrir o 3D agora. Feche outros apps e tente de novo.</p><button class="bt a" data-a="fecha">${ic('volta')}Voltar</button>`;el.mata=()=>{};return el}
   const bar=capa.querySelector('.prog i'),st=capa.querySelector('p'),fr=document.createElement('iframe');let pronta=false,vivo=true,t1,t2,ads=[],contou=false,falou=false;
   const vai=(k,ms)=>{bar.style.transition=`transform ${calmo()?0:ms}ms cubic-bezier(.2,.7,.3,1)`;bar.style.transform=`scaleX(${k})`};
-  const manda=()=>{let d={};try{d=N.paraPista(id||undefined,S.temp||undefined)||{}}catch(er){console.error(er)}ads=Array.isArray(d.anuncios)?d.anuncios:[];const x={};try{if(S.eu)x.eu=String(S.eu);const h=opcao('pista.hud');if(h!=null&&h!=='')x.hud=String(h)}catch(_){}try{fr.contentWindow.postMessage({...d,...x,tipo:'kart:dados'},'*')}catch(er){console.error(er)}};
+  const manda=()=>{let d={};try{d=N.paraPista(id||undefined,S.temp||undefined)||{}}catch(er){console.error(er)}ads=Array.isArray(d.anuncios)?d.anuncios:[];const x={};try{if(S.eu)x.eu=String(S.eu);const h=opcao('pista.hud');if(h!=null&&h!=='')x.hud=String(h)}catch(_){}x.skindono=skinDono();x.dono=DONO;try{fr.contentWindow.postMessage({...d,...x,tipo:'kart:dados'},'*')}catch(er){console.error(er)}};
   const abre=()=>{if(pronta||!vivo)return;pronta=true;clearTimeout(t1);clearTimeout(t2);vai(1,260);el.classList.add('ok');setTimeout(()=>capa.remove(),calmo()?0:520)};
   const ouve=ev=>{if(ev.source!==fr.contentWindow)return;const d=ev.data||{};if(d.tipo==='kart:pronta'){manda();if(d.semVoltar)el.classList.add('semsinal');clearTimeout(t2);t2=setTimeout(abre,9000);vai(.92,6000)}else if(d.tipo==='kart:visivel'){abre();if(!contou){contou=true;ads.forEach(a=>{try{if(a&&a.id!=null)N.anuncioVisto?.(a.id,'pista')}catch(_){}})}}else if(d.tipo==='kart:progresso'&&!pronta){vai(Math.max(.1,Math.min(.95,+d.p||0)),300);if(d.texto){falou=true;st.textContent=String(d.texto).slice(0,60)}}else if(d.tipo==='kart:sair')fecha()
     else if(d.tipo==='kart:abrir'){if(rotaOk(d.rota)){const r=d.rota;fecha();setTimeout(()=>{try{nave.ir(r)}catch(er){console.error(er)}},80)}} // fecha a pista (solta o 3D dela) e só então abre a rota pedida, ex.: podio:<id>

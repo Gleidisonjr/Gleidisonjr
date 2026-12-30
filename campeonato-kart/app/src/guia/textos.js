@@ -15,19 +15,16 @@ export const TELAS={
  ['Elos','Sua força e o kit de cada elo. Dentro: quem subiu e quem caiu.'],
  ['Carreira','O carro que você já conquistou.'],
  ['Rivalidades','O confronto entre dois pilotos quaisquer.']],c:['elo','carreira']},
-'a-clube':{n:'Clube',cap:1,o:'A vida do grupo fora da pista: votação, cartaz, patrocinadores, regras e o que é seu.',p:[
+'a-clube':{n:'Clube',cap:1,o:'A vida do grupo fora da pista: piloto do dia, patrocinadores, regras e o que é seu.',p:[
  ['Organizador','Lançar corrida e tudo o que é de quem organiza. Os pilotos não veem este cartão.','org'],
- ['Piloto do dia','O último eleito e a votação aberta.'],
- ['Cartaz','A imagem da próxima etapa, para mandar no grupo.'],
+ ['Piloto do dia','O último eleito pelo grupo.'],
  ['Patrocinadores','As marcas dos amigos que apoiam.'],
  ['Regras','Quanto vale cada posição.'],
  ['Ajuda','O passeio pelo app e a explicação de cada tela.'],
  ['Você','Seu nome, a temporada em tela e o jeito do menu.']],c:[]},
-inicio:{n:'Início',o:'O resumo do campeonato: quando é a próxima corrida, como você está e o que saiu na última.',k:'home contagem dias presenca',p:[
- ['Temporada','No alto, à esquerda. Troca entre o ano atual, o exemplo e as baterias de teste.'],
+inicio:{n:'Início',o:'O resumo do campeonato: como você está e o que saiu na última corrida.',k:'home resumo',p:[
+ ['Temporada','No alto, à esquerda. Troca entre o campeonato de 2027 e a pré-temporada de 2026.'],
  ['Seu nome','No alto, à direita. Diz ao app quem é você neste aparelho.'],
- ['Contagem de dias','Quanto falta para a próxima etapa, com data, hora, local e valor.'],
- ['Vou ou Não vou','Confirma sua presença. Os capacetes ao lado são de quem já confirmou.'],
  ['Mudaram de elo','Aparece quando alguém subiu ou caiu. Toque para ver a troca de kit.'],
  ['Sua faixa','Sua posição e a diferença para quem está na frente e atrás. Toque para abrir sua ficha.'],
  ['Última etapa','Escolha a bateria e veja o pódio, a melhor volta, o resumo e a tabela.'],
@@ -67,7 +64,7 @@ etapa:{n:'Bateria',m:'etapas',o:'Tudo de uma bateria: vencedor, destaques, pódi
  ['1 e 2, no alto','Troca de bateria no mesmo dia.'],
  ['Pódio 3D','Assiste de novo à revelação, do último ao primeiro.'],
  ['Melhor volta e Mais regular','Quem fez a volta mais rápida e quem variou menos de uma volta para outra.'],
- ['Piloto do dia','O mais votado pelo grupo. Toque para ver a votação.'],
+ ['Piloto do dia','O escolhido pelo grupo no WhatsApp.'],
  ['Resultado','Ordem de chegada com o número do kart, voltas, melhor volta, média e pontos. NC é não classificado.'],
  ['Resumo','A bateria contada em cartões.'],
  ['Ver na pista 3D','Abre a pista já nesta bateria, para rever a corrida.'],
@@ -197,18 +194,13 @@ rival:{o:'Dois pilotos frente a frente, contando só as baterias em que os dois 
  ['Na temporada','Os números do ano inteiro de cada um.'],
  ['Quem é freguês de quem','Os placares mais desiguais do grupo.'],
  ['Todos contra todos','Na linha, quantas vezes o piloto chegou na frente do que está na coluna.']],c:[]},
-voto:{o:'O piloto do dia de cada bateria, escolhido pelos votos do grupo.',k:'votacao urna eleito melhor',p:[
- ['Bateria 1, bateria 2','Escolhe de qual bateria é a votação.'],
- ['A urna','Toque num nome para votar. Antes, o app precisa saber quem você é.'],
+voto:{o:'O piloto do dia de cada bateria, escolhido pelo grupo no WhatsApp.',k:'eleito melhor',p:[
+ ['Bateria 1, bateria 2','Escolhe a bateria.'],
  ['Parcial','Quantos votos cada um tem até agora.'],
  ['Quem mais levou','Quantas vezes cada piloto já foi o eleito.'],
- ['Os eleitos','Bateria por bateria. Toque para ver a votação.'],
+ ['Os eleitos','Bateria por bateria.'],
  ['Registrar eleito','Anota o resultado de uma enquete feita no WhatsApp.','org']],c:['eleito']},
-cartaz:{o:'A imagem da próxima etapa, pronta para mandar no grupo.',k:'convite imagem whatsapp divulgar',p:[
- ['Salvar ou mandar','Gera a imagem. Se há bateria por revelar, o app avisa antes: dá para revelar no pódio ou mandar assim mesmo.'],
- PROV('Modelo do cartaz','Largada, Noite ou Grid'),
- ['O que vai nele','Data, hora, local, valor, quem lidera e as marcas que apoiam.'],
- ['Mudar dia, hora ou local','Abre a próxima etapa. O cartaz se refaz sozinho.','org']],c:[]},
+
 patros:{o:'As marcas que apoiam o campeonato e os prêmios que levam o nome delas.',k:'patrocinador anuncio cota apoio',p:[
  ['As placas','Separadas por cota: ouro, prata e bronze. Toque numa para ver a marca.'],
  ['Prêmios oferecidos','Qual marca dá nome a cada prêmio.'],
@@ -222,21 +214,19 @@ regras:{o:'Quanto vale cada posição e o que entra na conta do campeonato.',k:'
 voce:{o:'O que é seu neste aparelho: quem você é, a temporada em tela e o jeito do menu.',k:'configuracoes perfil temporada menu',p:[
  ['Sua faixa','Posição e pontos. Toque para abrir sua ficha.'],
  ['Quem é você','Escolhe ou troca o seu nome.'],
- ['Temporada','Troca entre o ano atual, o exemplo e as baterias de teste.'],
+ ['Temporada','Troca entre o campeonato de 2027 e a pré-temporada de 2026.'],
  ['Menu do app','Os jeitos de menu em proposta. Toque num e o app muda na hora.'],
  ['Créditos','Quem fez os modelos 3D, as letras e os ícones.']],c:[]},
 eusou:{n:'Quem é você?',m:'voce',o:'Diz ao app qual piloto é você. Vale para este aparelho.',k:'nome identidade login',p:[
- ['Os nomes','Toque no seu. O início passa a mostrar sua posição, e você pode votar e confirmar presença.'],
+ ['Os nomes','Toque no seu. O início passa a mostrar a sua posição. Vale só neste aparelho.'],
  ['Errou?','É só abrir de novo e escolher outro.']],c:[]},
-temporada:{n:'Temporada',m:'voce',o:'Escolhe de que ano são os números que aparecem no app inteiro.',k:'ano exemplo teste',p:[
- ['Temporada de exemplo','Resultados simulados, para conhecer o app. O selo "exemplo" aparece em toda tela.'],
+temporada:{n:'Temporada',m:'voce',o:'Escolhe de que ano são os números que aparecem no app inteiro.',k:'ano pre-temporada',p:[
  ['O ano atual','As corridas de verdade. Quando a primeira for lançada, o app passa a abrir nela.'],
  ['Teste','As baterias de setembro de 2026. São de verdade, mas não contam pontos.']],c:[]},
 creditos:{n:'Créditos',m:'voce',o:'De onde vieram os modelos 3D, as letras, os ícones e o traçado da pista.',k:'licenca autores',p:[['As linhas','Abrem a página de cada autor.']],c:[]},
 org:{n:'Organizar',org:1,o:'A área de quem organiza. Os pilotos não veem estes botões.',k:'administrar gestao',p:[
  ['Lançar corrida','O botão que você mais vai usar: publica o resultado de uma bateria.'],
  ['Corridas lançadas','Corrige ou apaga qualquer bateria.'],
- ['Próxima etapa','Marca data, hora, local e valor.'],
  ['Pilotos','Arruma nomes, fotos e cores.'],
  ['Regras','Muda pontos, bônus e descarte.'],
  ['Anúncios, Kit, Painel e Prêmios','Tudo de patrocinador: cadastrar, vender, medir e dar nome a prêmio.'],
@@ -255,10 +245,7 @@ editar:{n:'Editar bateria',m:'corridas',org:1,o:'Corrige uma bateria que já foi
  ['Apagar esta bateria','Tira do campeonato. O app confirma antes.']],c:['lancar']},
 corridas:{org:1,o:'Todas as baterias salvas, da mais nova para a mais antiga.',k:'corrigir apagar',p:[
  ['Lápis','Abre a bateria para corrigir.'],['Lixeira','Apaga a bateria. O app confirma antes.'],['Lançar corrida','Começa uma nova.']],c:['lancar']},
-proxima:{org:1,o:'Marca a próxima corrida. Ao salvar, a contagem regressiva aparece no início de todo mundo.',k:'marcar data agenda confirmar',p:[
- ['Data, hora, local e valor','É o que os pilotos veem no início e no cartaz.'],
- ['Quem já confirmou','Cada piloto confirma no próprio app. Aqui você marca quem avisou por fora.'],
- ['Salvar próxima etapa','Publica para o grupo.']],c:[]},
+
 pilotos:{org:1,o:'A lista de nomes do campeonato, para arrumar o que a folha trouxe torto.',k:'nome apelido foto cor juntar',p:[
  ['Um piloto','Toque para abrir.'],
  ['Nome','Se o nome novo já for de outro piloto, os dois viram um só. Serve para juntar apelidos.'],
@@ -297,12 +284,12 @@ export const IGUAL={kartodromo:'pista',comparar:'rival',mais:'inicio',painel:'in
 // Conceitos, explicados uma vez. t = título; l = uma linha para o índice; i = ícone; h = texto (função de {regras}) em parágrafos; v = [rota, texto do botão]
 export const CONCEITOS={
 pontos:{t:'Pontos e descarte',i:'lista',l:'Como o campeonato é contado',x:'regras',v:['regras','Ver as regras'],k:'pontuacao nc bonus melhor volta semestre'},
-elo:{t:'Elo e kit',i:'escudo',l:'Sua força agora, e a roupa que vem com ela',x:'kits',h:['O elo mede a sua força neste momento. Todo mundo começa em 1.000. Chegar na frente de gente forte faz subir; ficar atrás de quem é mais fraco faz cair.','São dez: do Ferro ao Desafiante. Cada elo tem um kit com as próprias cores: kart, macacão, capacete e luva. Quanto mais alto, mais caprichado.','Mudou de elo, mudou o kit. Ele aparece na garagem, no pódio e na pista 3D.'],v:['elos','Ver os elos'],k:'forca rank capacete macacao luva kart cores'},
+elo:{t:'Elo e kit',i:'escudo',l:'Sua força agora, e a roupa que vem com ela',x:'kits',h:['O elo mede a sua força neste momento. Todo mundo começa no Ferro, com 1.000, e ninguém cai abaixo disso. Chegar na frente de gente forte faz subir; ficar atrás de quem é mais fraco faz cair.','São dez: do Ferro ao Desafiante. Cada elo tem um kit com as próprias cores: kart, macacão, capacete e luva. Quanto mais alto, mais caprichado.','Mudou de elo, mudou o kit. Ele aparece na garagem, no pódio e na pista 3D.'],v:['elos','Ver os elos'],k:'forca rank capacete macacao luva kart cores'},
 carreira:{t:'Carreira',i:'carro',l:'O carro que você ganha por correr',h:['Cada bateria corrida dá experiência (XP), e as medalhas dão mais um pouco. Ela nunca diminui.','Juntando XP você troca de carro: começa no kart indoor e pode chegar à Fórmula 1.','O elo diz como você está agora. A carreira diz quanto você já correu.'],v:['carreira','Ver a carreira'],k:'xp experiencia formula'},
 conquistas:{t:'Conquistas',i:'medalha',l:'Medalhas, secretas e de zoeira',h:['Toda bateria pode render medalhas. Repetir o feito sobe o nível, e o metal muda junto.','Secretas: ficam fechadas, sem nome nem motivo, até você ganhar.','De zoeira: fita amarela, para a resenha do grupo. Têm um rostinho rindo no canto.'],v:['conquistas','Ver as medalhas'],k:'medalha badge secreta zoeira'},
 copas:{t:'Copas paralelas',i:'taca',l:'Quatro disputas além do campeonato',h:['Volta rápida: quem faz mais melhores voltas.','Regular: quem varia menos de uma volta para outra.','Estreante: o melhor de quem começou neste ano.','Evolução: quem mais ganhou ritmo do começo para o fim da temporada.','Cada copa vale uma taça na sala de troféus. Há um mínimo de baterias para entrar.'],v:['copas','Ver as copas'],k:'trofeu volta regular estreante evolucao'},
 cartas:{t:'Cartas e especiais',i:'carta',l:'O álbum do grupo',h:['Todo piloto tem uma carta com seis notas de 0 a 99. A nota geral sai delas e muda a cada bateria.','As especiais nascem de um feito e nunca mudam: vitória é rara, piloto do dia é épica e recorde da pista é lendária. Cada uma leva a data e a bateria.'],v:['cartas','Abrir o álbum'],k:'rara epica lendaria nota geral'},
-eleito:{t:'Piloto do dia',i:'voto',l:'O grupo escolhe quem mandou bem',h:['Depois de cada bateria, a votação fica aberta por 48 horas. Cada piloto tem um voto.','Para votar, diga quem você é no botão "Eu sou".','Quem ganha leva um troféu na estante, e o melhor do dia ganha uma carta épica.'],v:['voto','Ir para a votação'],k:'votar votacao urna eleito'},
+eleito:{t:'Piloto do dia',i:'voto',l:'O grupo escolhe quem mandou bem',h:['O grupo escolhe no WhatsApp e o organizador anota o resultado aqui.','Quem ganha leva um troféu na estante, e o melhor do dia ganha uma carta épica.'],v:['voto','Ver os eleitos'],k:'votar votacao eleito'},
 podio:{t:'Pódio com revelação',i:'podio',l:'Por que o resultado aparece escondido',h:['Quando sai uma bateria nova, o resultado fica guardado para não estragar a surpresa. Até você ver, o ranking e as fichas também esperam.','"Revelar no pódio" conta do último ao primeiro. "Ver direto" mostra tudo na hora.','Cada aparelho tem a sua revelação: a sua não estraga a dos outros.'],v:['podio','Abrir o pódio'],k:'resultado no ar escondido tampado surpresa'},
 pista:{t:'Pista 3D',i:'d3',l:'As baterias de novo, no kartódromo',h:['É o traçado de Várzea Grande em 3D. A ordem de chegada, os karts e os tempos vêm da folha de cada bateria; as ultrapassagens no meio do caminho são uma reconstituição.','Cada kart leva o número da folha e as cores do elo do piloto.','Pesa mais do que o resto do app: na primeira vez pode levar alguns segundos para abrir.'],v:['pista','Abrir a pista 3D'],k:'replay camera'},
 lancar:{org:1,t:'Como lançar uma corrida',i:'mais',l:'Da folha de tempos ao ranking, em cinco passos',lista:1,h:['Abra "Lançar corrida" e fotografe a folha de tempos. Sem foto, toque nos pilotos na ordem de chegada.','Confira o nome da etapa, a data e a hora da largada.','Toque em cada linha e compare com a folha: kart, voltas, melhor volta e tempo total.','Leia os avisos no pé da tela. Aviso é para conferir; erro impede de publicar.','Toque em "Publicar resultado". Ranking, elos, medalhas e cartas se refazem, e cada piloto recebe o pódio para revelar.'],v:['lancar','Lançar corrida'],k:'publicar folha foto resultado'}

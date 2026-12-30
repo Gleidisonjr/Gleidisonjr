@@ -864,3 +864,8 @@
 .v-b .mfi .m{width:136px}.v-b .esk>li{grid-template-columns:104px minmax(0,1fr)}.v-b .esk .ktp .kt,.v-b .esk .kem img{width:104px}
 }
 .v-b .topo .temp span,.v-b .topo .eusou{white-space:nowrap}.v-b .orgc .bt{white-space:nowrap}
+
+.qds>.lar{grid-column:1/-1}
+
+.v-b .abre.zero h1{font-size:clamp(52px,20cqw,92px);line-height:.88;padding:10px 16px 0}.zero>p{padding:14px 16px 0;max-width:32ch}.zero>img{display:block;width:88%;margin:-6px 0 -4px 9%}
+.gz{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.gz button{position:relative;display:grid;justify-items:center;gap:8px;padding:16px 8px 12px;background:#000;color:#fff;overflow:hidden;border:0;border-bottom:5px solid var(--ca,#ffd500)}.gz .eu{outline:3px solid #ffd500;outline-offset:-3px}.gz b{font-size:25px;line-height:1;text-transform:uppercase}
