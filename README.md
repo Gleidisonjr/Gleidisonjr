@@ -104,25 +104,43 @@ Cientista de dados com atuação em Data Science, Data Engineering e AI Engineer
 
 ## Projetos
 
-<p align="center">
-  <a href="https://github.com/Gleidisonjr/ia-generativa-emprego-formal-brasil"><img src="https://github-readme-stats.vercel.app/api/pin/?username=Gleidisonjr&repo=ia-generativa-emprego-formal-brasil&theme=github_dark&hide_border=true&description_lines_count=2" alt="ia-generativa-emprego-formal-brasil"></a>
-  <a href="https://github.com/Gleidisonjr/district187-reverse-engineering"><img src="https://github-readme-stats.vercel.app/api/pin/?username=Gleidisonjr&repo=district187-reverse-engineering&theme=github_dark&hide_border=true&description_lines_count=2" alt="district187-reverse-engineering"></a>
-  <a href="https://github.com/Gleidisonjr/movie-case"><img src="https://github-readme-stats.vercel.app/api/pin/?username=Gleidisonjr&repo=movie-case&theme=github_dark&hide_border=true&description_lines_count=2" alt="movie-case"></a>
-  <a href="https://github.com/Gleidisonjr/skinlytics"><img src="https://github-readme-stats.vercel.app/api/pin/?username=Gleidisonjr&repo=skinlytics&theme=github_dark&hide_border=true&description_lines_count=2" alt="skinlytics"></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/Gleidisonjr/Gleidisonjr/tree/main/campeonato-kart"><img width="640" src="campeonato-kart/docs/pista_largada.jpg" alt="Largada no replay 3D do Campeonato de Kart"></a>
-  <br>
-  <a href="https://github.com/Gleidisonjr/Gleidisonjr/tree/main/campeonato-kart"><b>Campeonato de Kart</b></a>: app de celular com ranking, análises, gamificação e replay 3D das corridas
-</p>
+<table>
+<tr>
+<td width="50%" valign="top">
+<a href="https://github.com/Gleidisonjr/Gleidisonjr/tree/main/campeonato-kart"><img src="img/kart.jpg" alt="Campeonato de Kart" width="100%"></a>
+<h3><a href="https://github.com/Gleidisonjr/Gleidisonjr/tree/main/campeonato-kart">Campeonato de Kart</a></h3>
+<p>App de celular com ranking, análises, gamificação e replay 3D das corridas. JavaScript e Three.js.</p>
+</td>
+<td width="50%" valign="top">
+<a href="https://github.com/Gleidisonjr/ia-generativa-emprego-formal-brasil"><img src="img/ia-emprego.jpg" alt="IA e emprego formal no Brasil" width="100%"></a>
+<h3><a href="https://github.com/Gleidisonjr/ia-generativa-emprego-formal-brasil">IA e emprego formal no Brasil</a></h3>
+<p>Quais estados concentram mais empregos formais expostos à IA generativa. Trabalho em grupo na UFMT.</p>
+<p><a href="https://gleidisonjr.github.io/ia-generativa-emprego-formal-brasil/">Abrir o painel</a></p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://github.com/Gleidisonjr/movie-case"><img src="img/movie-case.jpg" alt="Movie Case" width="100%"></a>
+<h3><a href="https://github.com/Gleidisonjr/movie-case">Movie Case</a></h3>
+<p>Pipeline de dados de uma locadora fictícia: carga incremental, modelos em SQL com testes e painel interativo.</p>
+<p><a href="https://gleidisonjr.github.io/movie-case/">Abrir o painel</a></p>
+</td>
+<td width="50%" valign="top">
+<a href="https://github.com/Gleidisonjr/skinlytics"><img src="img/skinlytics.jpg" alt="Skinlytics" width="100%"></a>
+<h3><a href="https://github.com/Gleidisonjr/skinlytics">Skinlytics</a></h3>
+<p>13 anos do mercado de skins de Counter-Strike em dados. Python, DuckDB, SQL e GitHub Actions.</p>
+<p><a href="https://gleidisonjr.github.io/skinlytics/">Abrir o painel</a></p>
+</td>
+</tr>
+<tr>
+<td colspan="2">
+<h3><a href="https://github.com/Gleidisonjr/district187-reverse-engineering">District 187: engenharia reversa</a></h3>
+<p>Estudo do motor e do protocolo de um FPS antigo, para preservar o jogo. Python, C++, Assembly e Ghidra.</p>
+</td>
+</tr>
+</table>
 
 ## Atividade no GitHub
-
-<div align="center">
-  <img height="165" src="https://github-readme-stats.vercel.app/api?username=Gleidisonjr&show_icons=true&hide_border=true&theme=github_dark&locale=pt-br&count_private=true" alt="Estatísticas do GitHub">
-  <img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=Gleidisonjr&layout=compact&hide_border=true&theme=github_dark&locale=pt-br&langs_count=8" alt="Linguagens mais usadas">
-</div>
 
 <div align="center">
   <img src="https://streak-stats.demolab.com?user=Gleidisonjr&theme=github-dark-blue&hide_border=true&locale=pt_BR" alt="Sequência de contribuições">
