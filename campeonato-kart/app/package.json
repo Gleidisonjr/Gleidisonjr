@@ -1,0 +1,13 @@
+{
+  "name": "campeonato-kart",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "build": "sh src/monta.sh",
+    "test": "node testes/roda.js",
+    "start": "npx --yes http-server -p 8080 ."
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
