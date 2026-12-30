@@ -1,6 +1,6 @@
 # Campeonato de Kart
 
-**[Abrir o app](https://gleidisonjr.github.io/Gleidisonjr/)**
+**[Abrir o app](https://gleidisonjr.github.io/campeonato-kart/)**
 
 Web app de celular para um campeonato de kart entre amigos: ranking, resultados, estatísticas, gamificação e um replay 3D das corridas no Kartódromo de Várzea Grande (MT).
 

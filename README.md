@@ -107,10 +107,10 @@ Cientista de dados com atuação em Data Science, Data Engineering e AI Engineer
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="https://github.com/Gleidisonjr/Gleidisonjr/tree/main/campeonato-kart"><img src="img/kart.jpg" alt="Campeonato de Kart" width="100%"></a>
-<h3><a href="https://github.com/Gleidisonjr/Gleidisonjr/tree/main/campeonato-kart">Campeonato de Kart</a></h3>
+<a href="https://github.com/Gleidisonjr/campeonato-kart"><img src="img/kart.jpg" alt="Campeonato de Kart" width="100%"></a>
+<h3><a href="https://github.com/Gleidisonjr/campeonato-kart">Campeonato de Kart</a></h3>
 <p>App de celular com ranking, análises, gamificação e replay 3D das corridas. JavaScript e Three.js.</p>
-<p><a href="https://gleidisonjr.github.io/Gleidisonjr/">Abrir o app</a></p>
+<p><a href="https://gleidisonjr.github.io/campeonato-kart/">Abrir o app</a></p>
 </td>
 <td width="50%" valign="top">
 <a href="https://github.com/Gleidisonjr/ia-generativa-emprego-formal-brasil"><img src="img/ia-emprego.jpg" alt="IA e emprego formal no Brasil" width="100%"></a>
