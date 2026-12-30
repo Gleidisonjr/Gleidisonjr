@@ -111,6 +111,12 @@ Cientista de dados com atuação em Data Science, Data Engineering e AI Engineer
   <a href="https://github.com/Gleidisonjr/skinlytics"><img src="https://github-readme-stats.vercel.app/api/pin/?username=Gleidisonjr&repo=skinlytics&theme=github_dark&hide_border=true&description_lines_count=2" alt="skinlytics"></a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/Gleidisonjr/Gleidisonjr/tree/main/campeonato-kart"><img width="640" src="campeonato-kart/docs/pista_largada.jpg" alt="Largada no replay 3D do Campeonato de Kart"></a>
+  <br>
+  <a href="https://github.com/Gleidisonjr/Gleidisonjr/tree/main/campeonato-kart"><b>Campeonato de Kart</b></a>: app de celular com ranking, análises, gamificação e replay 3D das corridas
+</p>
+
 ## Atividade no GitHub
 
 <div align="center">
